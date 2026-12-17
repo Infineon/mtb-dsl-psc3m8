@@ -549,6 +549,8 @@ typedef enum
     CY_GLITCH_FILTER_DEPTH_SUPPORT_VALUE_512         = 10UL,  /**< GLitch filter depth value 512 */
 } cy_en_gf_depth_value_t;
 
+
+
 /** Copy or Swap values for CC0, CC1, Period and DT
 * when both reload and swap are enabled then CC0/CC1/PERIOD/DT values are swapped with CC_BUFF/CC1_BUFF/PERIOD_BUFF/DT_BUFF values respectively
 * When only reload is enabled then CC_BUFF/CC1_BUFF/PERIOD_BUFF/DT_BUFF values are copied to CC0/CC1/PERIOD/DT respectively.
@@ -618,8 +620,10 @@ __STATIC_INLINE void Cy_TCPWM_Block_SetCC1Val(TCPWM_Type *base, uint32_t cntNum,
 #endif
 #if defined (CY_IP_MXS40TCPWM) || defined (CY_DOXYGEN)
 __STATIC_INLINE void Cy_TCPWM_Block_EnableSwap(TCPWM_Type *base, uint32_t cntNum,  bool enable);
-__STATIC_INLINE void Cy_TCPWM_InputTriggerSetupWithGF (TCPWM_Type *base, uint32 cntNum, cy_en_tcpwm_trigselect_t triggerSelect, uint32_t edgeSelect, uint32_t triggerSignal, cy_en_gf_depth_value_t dsvalue);
 #endif /* defined (CY_IP_MXS40TCPWM) || defined (CY_DOXYGEN) */
+#if defined (CY_IP_MXS40TCPWM) || defined (CY_DOXYGEN)
+__STATIC_INLINE void Cy_TCPWM_InputTriggerSetupWithGF (TCPWM_Type *base, uint32 cntNum, cy_en_tcpwm_trigselect_t triggerSelect, uint32_t edgeSelect, uint32_t triggerSignal, cy_en_gf_depth_value_t dsvalue);
+#endif /* defined (CY_IP_MXS40TCPWM) || defined (CY_IP_MXTCPWM) || defined (CY_DOXYGEN) */
 
 /** \endcond */
 
@@ -1471,7 +1475,7 @@ __STATIC_INLINE cy_en_tcpwm_status_t Cy_TCPWM_SetDebugFreeze (TCPWM_Type *base, 
 }
 #endif
 
-#if defined (CY_IP_MXS40TCPWM) || defined (CY_DOXYGEN)
+#if defined (CY_IP_MXS40TCPWM) || defined (CY_IP_MXTCPWM) || defined (CY_DOXYGEN)
 
 /*******************************************************************************
 * Function Name: Cy_TCPWM_SetDebugSuspend
@@ -1502,6 +1506,9 @@ __STATIC_INLINE void Cy_TCPWM_SetDebugSuspend (TCPWM_Type *base, uint32 cntNum, 
 {
     CY_REG32_CLR_SET(TCPWM_GRP_CNT_CTRL(base, TCPWM_GRP_CNT_GET_GRP(cntNum), cntNum), TCPWM_GRP_CNT_CTRL_DBG_SUS_EN, enable);
 }
+#endif /* defined (CY_IP_MXS40TCPWM) || defined (CY_DOXYGEN) */
+
+#if defined (CY_IP_MXS40TCPWM) || defined (CY_IP_MXTCPWM) || defined (CY_DOXYGEN)
 
 /*******************************************************************************
 * Function Name: Cy_TCPWM_Block_EnableSwap
@@ -1541,6 +1548,9 @@ __STATIC_INLINE void Cy_TCPWM_Block_EnableSwap(TCPWM_Type *base, uint32_t cntNum
                                 ~TCPWM_GRP_CNT_V3_CTRL_SWAP_ENABLED_Msk;
     }
 }
+#endif /* defined (CY_IP_MXS40TCPWM) || defined (CY_IP_MXTCPWM) || defined (CY_DOXYGEN) */
+
+#if defined (CY_IP_MXS40TCPWM) || defined (CY_DOXYGEN)
 
 /*******************************************************************************
 * Function Name: Cy_TCPWM_InputTriggerSetupWithGF
@@ -1586,44 +1596,45 @@ __STATIC_INLINE void Cy_TCPWM_InputTriggerSetupWithGF (TCPWM_Type *base, uint32 
 {
 #if (CY_TCPWM_GF_PRESENT == 1U)
     /* The first two trigger signals are the constant logic level 0 and 1 inputs,
-       which have no glitch filter. */
-    CY_ASSERT_L1(triggerSignal > 1U);
-    uint32_t grp = TCPWM_GRP_CNT_GET_GRP(cntNum);
-    uint32_t prescalar = 0U;
-    uint32_t depth = 7U;
-    if (dsvalue <= CY_GLITCH_FILTER_DEPTH_SUPPORT_VALUE_64)
+       which have no glitch filter. These are legitimate "trigger not used"
+       values, so skip the glitch filter setup for them instead of asserting. */
+    if (triggerSignal > 1U)
     {
-        depth = (uint32_t)dsvalue;
-    }
-    else
-    {
-        prescalar = (uint32_t)dsvalue - depth;
-    }
-    /* triggerSignal index layout (the leading +2U skips the two constant inputs):
-       [2,  2 + TCPWM_TR_ONE_CNT_NR)  — one-to-one triggers
-       [2 + TCPWM_TR_ONE_CNT_NR, 2 + TCPWM_TR_ONE_CNT_NR + TCPWM_TR_ALL_GF_TR_ALL_GF_NR)  — general purpose triggers (CY_TCPWM_INPUT_TRIG(n) = n + TCPWM_TR_ONE_CNT_NR + 2U) */
-    if((triggerSignal - 2U) < TCPWM_TR_ONE_CNT_NR)
-    {
-        uint32_t onetoone_gf = triggerSignal - 2U;
-        /* Only one-to-one triggers within the range of available one-to-one
-           glitch filters for the counter's group have a filter register. */
-        CY_ASSERT_L1(onetoone_gf < CY_TCPWM_GRP_CNT_TR_ONE_GF_NR(grp));
-        if(onetoone_gf < CY_TCPWM_GRP_CNT_TR_ONE_GF_NR(grp))
+        uint32_t grp = TCPWM_GRP_CNT_GET_GRP(cntNum);
+        uint32_t prescalar = 0U;
+        uint32_t depth = 7U;
+        if (dsvalue <= CY_GLITCH_FILTER_DEPTH_SUPPORT_VALUE_64)
         {
-            TCPWM_GRP_CNT_ONE_GF(base, grp, cntNum, onetoone_gf) = (_VAL2FLD(TCPWM_GRP_CNT_V3_ONE_GF_GF_DEPTH, depth) |
-                                                                    _VAL2FLD(TCPWM_GRP_CNT_V3_ONE_GF_GFPS_DIV, prescalar));
+            depth = (uint32_t)dsvalue;
         }
-    }
-    else
-    {
-        uint32_t gfNum = triggerSignal - 2U - TCPWM_TR_ONE_CNT_NR;
-        /* Only general purpose triggers within the range of available general
-           purpose glitch filters have a filter register. */
-        CY_ASSERT_L1(gfNum < TCPWM_TR_ALL_GF_TR_ALL_GF_NR);
-        if(gfNum < TCPWM_TR_ALL_GF_TR_ALL_GF_NR)
+        else
         {
-            TCPWM_GF_FOR_GROUP_TRIGGER(base, gfNum) = (_VAL2FLD(TCPWM_TR_ALL_GF_ALL_GF_GF_DEPTH, depth) |
-                                                   _VAL2FLD(TCPWM_TR_ALL_GF_ALL_GF_GFPS_DIV, prescalar));
+            prescalar = (uint32_t)dsvalue - depth;
+        }
+        /* triggerSignal index layout (the leading +2U skips the two constant inputs):
+           [2,  2 + TCPWM_TR_ONE_CNT_NR)  — one-to-one triggers
+           [2 + TCPWM_TR_ONE_CNT_NR, 2 + TCPWM_TR_ONE_CNT_NR + TCPWM_TR_ALL_GF_TR_ALL_GF_NR)  — general purpose triggers (CY_TCPWM_INPUT_TRIG(n) = n + TCPWM_TR_ONE_CNT_NR + 2U) */
+        if((triggerSignal - 2U) < TCPWM_TR_ONE_CNT_NR)
+        {
+            uint32_t onetoone_gf = triggerSignal - 2U;
+            /* Only one-to-one triggers within the range of available one-to-one
+               glitch filters for the counter's group have a filter register. */
+            if(onetoone_gf < CY_TCPWM_GRP_CNT_TR_ONE_GF_NR(grp))
+            {
+                TCPWM_GRP_CNT_ONE_GF(base, grp, cntNum, onetoone_gf) = (_VAL2FLD(TCPWM_GRP_CNT_V3_ONE_GF_GF_DEPTH, depth) |
+                                                                        _VAL2FLD(TCPWM_GRP_CNT_V3_ONE_GF_GFPS_DIV, prescalar));
+            }
+        }
+        else
+        {
+            uint32_t gfNum = triggerSignal - 2U - TCPWM_TR_ONE_CNT_NR;
+            /* Only general purpose triggers within the range of available general
+               purpose glitch filters have a filter register. */
+            if(gfNum < TCPWM_TR_ALL_GF_TR_ALL_GF_NR)
+            {
+                TCPWM_GF_FOR_GROUP_TRIGGER(base, gfNum) = (_VAL2FLD(TCPWM_TR_ALL_GF_ALL_GF_GF_DEPTH, depth) |
+                                                       _VAL2FLD(TCPWM_TR_ALL_GF_ALL_GF_GFPS_DIV, prescalar));
+            }
         }
     }
 #endif /* (CY_TCPWM_GF_PRESENT == 1U) */

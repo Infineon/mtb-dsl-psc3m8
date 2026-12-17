@@ -35,6 +35,10 @@
 /* Static variable declarations */
 /* Cy_SysClk_StartClkMeasurementCounters() input parameter saved for use later in other functions */
 static uint32_t clk1Count1;
+#if defined (CY_IP_MXS40SSRSS) || defined (CY_IP_MXS40SRSS)
+static bool clockCompensationMeasurementActive = false;
+static uint32_t clockCompensationReferenceFrequency = 0UL;
+#endif
 
 /* These variables act as locks to prevent collisions between clock measurement and entry into
    Deep Sleep mode. See Cy_SysClk_DeepSleep(). */
@@ -2328,8 +2332,8 @@ uint32_t Cy_SysClk_PeriphGetFrequency(cy_en_divider_types_t dividerType, uint32_
 {
     CY_UNUSED_PARAMETER(clkCounting); /* Suppress a compiler warning about unused variables */
 
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    return Cy_SysClk_PeriPclkGetFrequency((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    return Cy_SysClk_PeriPclkGetFrequency((en_clk_dst_t)pclkGroup, dividerType, dividerNum);
 }
 
 
@@ -2337,15 +2341,15 @@ cy_en_sysclk_status_t
                 Cy_SysClk_PeriphSetDivider(cy_en_divider_types_t dividerType,
                                            uint32_t dividerNum, uint32_t dividerValue)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    return Cy_SysClk_PeriPclkSetDivider((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum, dividerValue);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    return Cy_SysClk_PeriPclkSetDivider((en_clk_dst_t)pclkGroup, dividerType, dividerNum, dividerValue);
 }
 
 
 uint32_t Cy_SysClk_PeriphGetDivider(cy_en_divider_types_t dividerType, uint32_t dividerNum)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    return Cy_SysClk_PeriPclkGetDivider((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    return Cy_SysClk_PeriPclkGetDivider((en_clk_dst_t)pclkGroup, dividerType, dividerNum);
 }
 
 
@@ -2353,16 +2357,16 @@ cy_en_sysclk_status_t
                 Cy_SysClk_PeriphSetFracDivider(cy_en_divider_types_t dividerType, uint32_t dividerNum,
                                                uint32_t dividerIntValue, uint32_t dividerFracValue)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    return Cy_SysClk_PeriPclkSetFracDivider((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum, dividerIntValue, dividerFracValue);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    return Cy_SysClk_PeriPclkSetFracDivider((en_clk_dst_t)pclkGroup, dividerType, dividerNum, dividerIntValue, dividerFracValue);
 }
 
 
 void Cy_SysClk_PeriphGetFracDivider(cy_en_divider_types_t dividerType, uint32_t dividerNum,
                                                     uint32_t *dividerIntValue, uint32_t *dividerFracValue)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    Cy_SysClk_PeriPclkGetFracDivider((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum, dividerIntValue, dividerFracValue);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    Cy_SysClk_PeriPclkGetFracDivider((en_clk_dst_t)pclkGroup, dividerType, dividerNum, dividerIntValue, dividerFracValue);
 }
 
 
@@ -2383,16 +2387,16 @@ uint32_t Cy_SysClk_PeriphGetAssignedDivider(en_clk_dst_t ipBlock)
 cy_en_sysclk_status_t
                 Cy_SysClk_PeriphEnableDivider(cy_en_divider_types_t dividerType, uint32_t dividerNum)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    return Cy_SysClk_PeriPclkEnableDivider((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    return Cy_SysClk_PeriPclkEnableDivider((en_clk_dst_t)pclkGroup, dividerType, dividerNum);
 }
 
 
 cy_en_sysclk_status_t
                 Cy_SysClk_PeriphDisableDivider(cy_en_divider_types_t dividerType, uint32_t dividerNum)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    return Cy_SysClk_PeriPclkDisableDivider((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    return Cy_SysClk_PeriPclkDisableDivider((en_clk_dst_t)pclkGroup, dividerType, dividerNum);
 }
 
 
@@ -2400,15 +2404,15 @@ cy_en_sysclk_status_t
                 Cy_SysClk_PeriphEnablePhaseAlignDivider(cy_en_divider_types_t dividerType, uint32_t dividerNum,
                                                         cy_en_divider_types_t dividerTypePA, uint32_t dividerNumPA)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    return Cy_SysClk_PeriPclkEnablePhaseAlignDivider((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum, dividerTypePA,  dividerNumPA);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    return Cy_SysClk_PeriPclkEnablePhaseAlignDivider((en_clk_dst_t)pclkGroup, dividerType, dividerNum, dividerTypePA,  dividerNumPA);
 }
 
 
 bool Cy_SysClk_PeriphGetDividerEnabled(cy_en_divider_types_t dividerType, uint32_t dividerNum)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to en_clk_dst_t enum.');
-    return Cy_SysClk_PeriPclkGetDividerEnabled((en_clk_dst_t)PERI_PCLK_PERIPHERAL_GROUP_NUM, dividerType, dividerNum);
+    uint32_t pclkGroup = PERI_PCLK_PERIPHERAL_GROUP_NUM;
+    return Cy_SysClk_PeriPclkGetDividerEnabled((en_clk_dst_t)pclkGroup, dividerType, dividerNum);
 }
 
 
@@ -2559,13 +2563,13 @@ void Cy_SysClk_ClkBakSetSource(cy_en_clkbak_in_sources_t source)
 
 cy_en_clkbak_in_sources_t Cy_SysClk_ClkBakGetSource(void)
 {
-    CY_MISRA_DEVIATE_BLOCK_START('MISRA C-2012 Rule 10.8', 1, 'Intentional typecast to cy_en_clkbak_in_sources_t enum.')
 #if defined (CY_IP_MXS22SRSS)
-    return ((cy_en_clkbak_in_sources_t)_FLD2VAL(SRSS_CLK_WCO_CONFIG_CLK_RTC_SEL, BACKUP_CTL));
+    uint32_t regValue = _FLD2VAL(SRSS_CLK_WCO_CONFIG_CLK_RTC_SEL, BACKUP_CTL);
+    return (cy_en_clkbak_in_sources_t)regValue;
 #else
-    return ((cy_en_clkbak_in_sources_t)_FLD2VAL(BACKUP_CTL_CLK_SEL, BACKUP_CTL));
+    uint32_t regValue = _FLD2VAL(BACKUP_CTL_CLK_SEL, BACKUP_CTL);
+    return (cy_en_clkbak_in_sources_t)regValue;
 #endif
-    CY_MISRA_BLOCK_END('MISRA C-2012 Rule 10.8')
 }
 #endif /* ((defined (CY_IP_MXS40SSRSS) && (SRSS_BACKUP_PRESENT == 1U)) || (defined (CY_IP_MXS22SRSS))
         * || (defined (CY_IP_MXS40SRSS) && (SRSS_BACKUP_PRESENT == 1U))) */
@@ -2583,8 +2587,8 @@ void Cy_SysClk_ClkLfSetSource(cy_en_clklf_in_sources_t source)
 
 cy_en_clklf_in_sources_t Cy_SysClk_ClkLfGetSource(void)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to cy_en_clklf_in_sources_t enum.');
-    return ((cy_en_clklf_in_sources_t)(_FLD2VAL(SRSS_CLK_SELECT_LFCLK_SEL, SRSS_CLK_SELECT)));
+    uint32_t regValue = _FLD2VAL(SRSS_CLK_SELECT_LFCLK_SEL, SRSS_CLK_SELECT);
+    return (cy_en_clklf_in_sources_t)regValue;
 }
 
 
@@ -2754,7 +2758,7 @@ cy_en_sysclk_status_t Cy_SysClk_ClkLfCsvManualConfigure(cy_en_clklf_csv_ref_clk_
     CY_ASSERT_L1(csvConfig->upperLimit > CSV_MIN_TARGET_VAL);
     CY_ASSERT_L1(csvConfig->lowerLimit < csvConfig->upperLimit -1UL);
     CY_ASSERT_L1(monitorFreq > 0UL);
-    CY_ASSERT_L1((int32_t) csvConfig->startTime >= (((int32_t)(((float32_t)(csvConfig->period +3UL)) * (f_refFreq / f_monitorFreq))) - ((int32_t)csvConfig->upperLimit)));
+    CY_ASSERT_L1((int32_t) csvConfig->startTime >= (((int32_t)(float32_t)(((float32_t)csvConfig->period + 3.0F) * (f_refFreq / f_monitorFreq))) - ((int32_t)csvConfig->upperLimit)));
     (void) monitorFreq; /* Used only in Assert comparison. */
     (void) refFreq;  /* Used only in Assert comparison.  */
     (void) f_monitorFreq; /* Used only in Assert comparison. */
@@ -2791,17 +2795,17 @@ cy_en_sysclk_status_t Cy_SysClk_ClkLfCsvConfigure(cy_en_clklf_csv_ref_clk_t refC
 
     if(monitorFreq > 0UL && refFreq > 0UL)
     {
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.lowerLimit = target - (uint32_t) (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.upperLimit = target + (uint32_t) (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.period =  (uint32_t) ((float32_t)target / (f_refFreq / f_monitorFreq));
+        float32_t lowerLimitValue = ((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F);
+        csvConfig.lowerLimit = target - (uint32_t)lowerLimitValue;
+        float32_t upperLimitValue = ((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F);
+        csvConfig.upperLimit = target + (uint32_t)upperLimitValue;
+        float32_t periodValue = (float32_t)target / (f_refFreq / f_monitorFreq);
+        csvConfig.period     = (uint32_t)periodValue;
 
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.startTime = (uint32_t) ((((float32_t)(csvConfig.period + 3UL)) * (f_refFreq / f_monitorFreq))
+        float32_t startTimeValue = (((float32_t)csvConfig.period + 3.0F) * (f_refFreq / f_monitorFreq))
                                 + (CSV_MIN_STARTUP_DELAY * f_refFreq)
-                                + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F))) + 1U;
+                                + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.startTime  = (uint32_t)startTimeValue + 1U;
 
         retVal= Cy_SysClk_ClkLfCsvManualConfigure(refClk, &csvConfig);
     }
@@ -3004,7 +3008,7 @@ cy_en_sysclk_status_t Cy_SysClk_PeriGroupSetDivider(uint32_t groupNum, uint32_t 
     uint32_t groupNumMsked = (uint8_t)(groupNum & CY_SYSCLK_PERI_GR_NUM_Msk);
 
     CY_ASSERT_L1(instNum < PERI_INSTANCE_COUNT);
-    CY_ASSERT_L1(groupNumMsked < CY_PERI_GROUP_NR);
+    CY_ASSERT_L1(groupNumMsked < (uint32_t)CY_PERI_GROUP_NR);
 
     #if !defined(COMPONENT_SECURE_DEVICE) && defined(CY_PDL_SYSCLK_ENABLE_SRF_INTEG) && \
         (defined(_CY_PDL_SYSCLK_PPC_SECURED_PERI_GR_GROUP) && (_CY_PDL_SYSCLK_PPC_SECURED_PERI_GR_GROUP))
@@ -3068,7 +3072,7 @@ uint32_t Cy_SysClk_PeriGroupGetDivider(uint32_t groupNum)
     CY_ASSERT_L1(instNum < PERI_INSTANCE_COUNT);
 
     uint32_t groupNumMsked = (uint8_t)(groupNum & CY_SYSCLK_PERI_GR_NUM_Msk);
-    CY_ASSERT_L1(groupNumMsked < CY_PERI_GROUP_NR);
+    CY_ASSERT_L1(groupNumMsked < (uint32_t)CY_PERI_GROUP_NR);
 #if !defined(COMPONENT_SECURE_DEVICE) && defined(CY_PDL_SYSCLK_ENABLE_SRF_INTEG) && \
     (defined(_CY_PDL_SYSCLK_PPC_SECURED_PERI_GR_GROUP) && (_CY_PDL_SYSCLK_PPC_SECURED_PERI_GR_GROUP))
     if((instNum == 0 && mtb_pdl_sysclk_peri0_group_srf_secured[groupNumMsked]) || (instNum == 1 && mtb_pdl_sysclk_peri1_group_srf_secured[groupNumMsked]))
@@ -3123,7 +3127,7 @@ cy_en_sysclk_status_t Cy_SysClk_PeriGroupSetSlaveCtl(uint32_t groupNum, cy_en_pe
     groupNum = (uint8_t)(groupNum & CY_SYSCLK_PERI_GR_NUM_Msk);
 
     CY_ASSERT_L1(instNum < PERI_INSTANCE_COUNT);
-    CY_ASSERT_L1(groupNum  < CY_PERI_GROUP_NR);
+    CY_ASSERT_L1(groupNum  < (uint32_t)CY_PERI_GROUP_NR);
     CY_ASSERT_L1(CY_SYSCLK_IS_SL_CTL_NUM_VALID(slaveCtl));
 
     switch(slaveCtl)
@@ -3159,7 +3163,7 @@ uint32_t Cy_SysClk_PeriGroupGetSlaveCtl(uint32_t groupNum, cy_en_peri_grp_sl_ctl
     groupNum = (uint8_t)(groupNum & CY_SYSCLK_PERI_GR_NUM_Msk);
 
     CY_ASSERT_L1(instNum < PERI_INSTANCE_COUNT);
-    CY_ASSERT_L1(groupNum < CY_PERI_GROUP_NR);
+    CY_ASSERT_L1(groupNum < (uint32_t)CY_PERI_GROUP_NR);
     CY_ASSERT_L1(CY_SYSCLK_IS_SL_CTL_NUM_VALID(slaveCtl));
 
     switch(slaveCtl)
@@ -3192,7 +3196,7 @@ bool Cy_SysClk_IsPeriGroupSlaveCtlSet(uint32_t groupNum,cy_en_peri_grp_sl_ctl_nu
 
 
     CY_ASSERT_L1(instNum < PERI_INSTANCE_COUNT);
-    CY_ASSERT_L1(groupNum < CY_PERI_GROUP_NR);
+    CY_ASSERT_L1(groupNum < (uint32_t)CY_PERI_GROUP_NR);
     CY_ASSERT_L1(CY_SYSCLK_IS_SL_CTL_NUM_VALID(slaveCtl));
 
     switch(slaveCtl)
@@ -3229,7 +3233,7 @@ bool Cy_SysClk_IsPeriGroupSlaveCtlSet(uint32_t groupNum,cy_en_peri_grp_sl_ctl_nu
 void Cy_SysClk_PeriGroupSlaveInit(uint32_t periNum, uint32_t groupNum, uint32_t slaveNum, uint32_t clkHfNum)
 {
     CY_ASSERT_L1(periNum < PERI_INSTANCE_COUNT);
-    CY_ASSERT_L1(groupNum  < CY_PERI_GROUP_NR);
+    CY_ASSERT_L1(groupNum  < (uint32_t)CY_PERI_GROUP_NR);
     CY_ASSERT_L1(clkHfNum < CY_SRSS_NUM_HFROOT);
     CY_ASSERT_L1(slaveNum < 32U);
 
@@ -3298,7 +3302,7 @@ void Cy_SysClk_PeriGroupSlaveInit(uint32_t periNum, uint32_t groupNum, uint32_t 
 void Cy_SysClk_PeriGroupSlaveDeinit(uint32_t periNum, uint32_t groupNum, uint32_t slaveNum)
 {
     CY_ASSERT_L1(periNum < PERI_INSTANCE_COUNT);
-    CY_ASSERT_L1(groupNum  < CY_PERI_GROUP_NR);
+    CY_ASSERT_L1(groupNum  < (uint32_t)CY_PERI_GROUP_NR);
     CY_ASSERT_L1(slaveNum < 32U);
 
     /* Release reset for the IP */
@@ -3308,7 +3312,7 @@ void Cy_SysClk_PeriGroupSlaveDeinit(uint32_t periNum, uint32_t groupNum, uint32_
 bool Cy_SysClk_IsPeriGroupSlaveEnabled(uint32_t periNum, uint32_t groupNum, uint32_t slaveNum)
 {
     CY_ASSERT_L1(periNum < PERI_INSTANCE_COUNT);
-    CY_ASSERT_L1(groupNum  < CY_PERI_GROUP_NR);
+    CY_ASSERT_L1(groupNum  < (uint32_t)CY_PERI_GROUP_NR);
     CY_ASSERT_L1(slaveNum < 32U);
 
     return (((PERI_GR_SL_CTL(periNum, groupNum) & (0x1UL << slaveNum)) != 0U) ? true : false);
@@ -3746,7 +3750,7 @@ void Cy_SysClk_ClkHfEnableDividerWithMask(uint32_t clkHfMask, cy_en_clkhf_divide
                 /* disable/disable root selection and enable clock path */
                 (void)Cy_SysClk_ClkHfSetDivider(clkHf, divider);
             }
-            clkHfMask = clkHfMask >> 1;
+            clkHfMask = clkHfMask >> 1U;
             clkHf++;
         }
     }
@@ -3765,7 +3769,7 @@ void Cy_SysClk_ClkHfEnableDirectMuxWithMask(uint32_t clkHfMask, bool enable)
         /* disable/disable root selection and enable clock path */
         (void)Cy_SysClk_ClkHfDirectSel(clkHf, enable);
       }
-      clkHfMask = clkHfMask >> 1;
+      clkHfMask = clkHfMask >> 1U;
       clkHf++;
     }
   }
@@ -3873,7 +3877,7 @@ cy_en_sysclk_status_t Cy_SysClk_ClkHfCsvManualConfigure(const cy_stc_clkhf_csv_h
 
     CY_ASSERT_L1(csvConfig->upperLimit > CSV_MIN_TARGET_VAL);
     CY_ASSERT_L1(csvConfig->lowerLimit < csvConfig->upperLimit -1U);
-    CY_ASSERT_L1((int32_t) csvConfig->startTime >= (((int32_t)(((float32_t)(csvConfig->period +3UL)) * (f_refFreq / f_monitorFreq))) - ((int32_t)csvConfig->upperLimit)));
+    CY_ASSERT_L1((int32_t) csvConfig->startTime >= (((int32_t)(float32_t)(((float32_t)csvConfig->period + 3.0F) * (f_refFreq / f_monitorFreq))) - ((int32_t)csvConfig->upperLimit)));
 
     (void) monitorFreq; /* Used only in Assert comparison. */
     (void) refFreq;  /* Used only in Assert comparison.  */
@@ -3909,19 +3913,17 @@ cy_en_sysclk_status_t Cy_SysClk_ClkHfCsvConfigure(const cy_stc_clkhf_csv_hf_conf
         uint32_t refFreq = Cy_SysClk_ClkHfCsvGetRefFrequency(hfConfig->refClk);
         float32_t f_monitorFreq = (float32_t) monitorFreq;
         float32_t f_refFreq = (float32_t) refFreq;
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.lowerLimit = (uint32_t) ((float32_t)target - (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F)));
+        float32_t lowerLimitValue = (float32_t)target - (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.lowerLimit = (uint32_t)lowerLimitValue;
+        float32_t upperLimitValue = (float32_t)target + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.upperLimit = (uint32_t)upperLimitValue;
+        float32_t periodValue = ((float32_t) target) / (f_refFreq / f_monitorFreq);
+        csvConfig.period     = (uint32_t)periodValue;
 
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.upperLimit = (uint32_t) ((float32_t)target + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F)));
-
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.period =  (uint32_t) (((float32_t) target) / (f_refFreq / f_monitorFreq));
-
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.startTime = (uint32_t) ((((float32_t)(csvConfig.period + 3UL)) * (f_refFreq / f_monitorFreq))
+        float32_t startTimeValue = (((float32_t)csvConfig.period + 3.0F) * (f_refFreq / f_monitorFreq))
                                 + (CSV_MIN_STARTUP_DELAY * f_refFreq)
-                                + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F))) + 1U;
+                                + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.startTime  = (uint32_t)startTimeValue + 1U;
 
         retVal= Cy_SysClk_ClkHfCsvManualConfigure(hfConfig, &csvConfig);
     }
@@ -4095,8 +4097,8 @@ void Cy_SysClk_ClkMfSetSource(cy_en_clkmf_in_sources_t source)
 
 cy_en_clkmf_in_sources_t Cy_SysClk_ClkMfGetSource(void)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to cy_en_clkmf_in_sources_t enum.');
-    return ((cy_en_clkmf_in_sources_t)(_FLD2VAL(SRSS_CLK_MF_SELECT_MFCLK_SEL, SRSS_CLK_MF_SELECT)));
+    uint32_t regValue = _FLD2VAL(SRSS_CLK_MF_SELECT_MFCLK_SEL, SRSS_CLK_MF_SELECT);
+    return (cy_en_clkmf_in_sources_t)regValue;
 }
 
 #endif /* (defined (CY_IP_MXS40SSRSS) && (CY_MXS40SSRSS_VER_1_2 == 0UL)) || defined (CY_IP_MXS28SRSS) */
@@ -4441,7 +4443,6 @@ void Cy_SysClk_IloHibernateOn(bool on)
 }
 
 #endif /* (defined (CY_IP_MXS40SRSS) && (CY_IP_MXS40SRSS_VERSION >= 2)) */
-
 
 /* ========================================================================== */
 /* =========================    EXTCLK SECTION    =========================== */
@@ -6154,9 +6155,9 @@ uint32_t Cy_SysClk_FllGetFrequency(void)
 #elif defined (CY_IP_MXS22SRSS) && CY_IP_MXS22SRSS_VERSION_MINOR == (1u)
 #define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_DEPTH         (0x00UL)
 #define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_RATE          (0x00UL)
-#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_DITHER_EN     (0x00UL)
-#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_MODE          (0x00UL)
-#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_EN            (0x00UL)
+#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_DITHER_EN     (false)
+#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_MODE          (false)
+#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_EN            (false)
 #define CY_SYSCLK_DPLL_LP_CONFIG4_DCO_CODE           (0x0FUL)
 #define CY_SYSCLK_DPLL_LP_CONFIG4_PLL_TG             (0x00UL)
 #define CY_SYSCLK_DPLL_LP_CONFIG5_KI_INT             (0x28UL)
@@ -6174,14 +6175,14 @@ uint32_t Cy_SysClk_FllGetFrequency(void)
 #else
 #define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_DEPTH         (0x00UL)
 #define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_RATE          (0x00UL)
-#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_DITHER_EN     (0x00UL)
-#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_MODE          (0x00UL)
-#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_EN            (0x00UL)
+#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_DITHER_EN     (false)
+#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_MODE          (false)
+#define CY_SYSCLK_DPLL_LP_CONFIG3_SSCG_EN            (false)
 #define CY_SYSCLK_DPLL_LP_CONFIG4_DCO_CODE           (0x00UL)
 #define CY_SYSCLK_DPLL_LP_CONFIG4_ACC_MODE           (0x01UL)
 #define CY_SYSCLK_DPLL_LP_CONFIG4_TDC_MODE           (0x01UL)
 #define CY_SYSCLK_DPLL_LP_CONFIG4_PLL_TG             (0x00UL)
-#define CY_SYSCLK_DPLL_LP_CONFIG4_ACC_CNT_LOCK       (0x00UL)
+#define CY_SYSCLK_DPLL_LP_CONFIG4_ACC_CNT_LOCK       (false)
 #define CY_SYSCLK_DPLL_LP_CONFIG5_KI_INT             (0x24UL)
 #define CY_SYSCLK_DPLL_LP_CONFIG5_KP_INT             (0x1CUL)
 #define CY_SYSCLK_DPLL_LP_CONFIG5_KI_ACC_INT         (0x23UL)
@@ -6484,13 +6485,13 @@ cy_en_sysclk_status_t Cy_SysClk_Pll400MGetConfiguration(uint32_t pllNum, cy_stc_
 
     tempReg = SRSS_CLK_PLL_400M_CONFIG2(pllNum);
     config->fracDiv      = _FLD2VAL(CLK_PLL400M_CONFIG2_FRAC_DIV,  tempReg);
-    config->fracDitherEn = (bool)_FLD2VAL(CLK_PLL400M_CONFIG2_FRAC_DITHER_EN, tempReg);
-    config->fracEn       = (bool)_FLD2VAL(CLK_PLL400M_CONFIG2_FRAC_EN,    tempReg);
+    config->fracDitherEn = (_FLD2VAL(CLK_PLL400M_CONFIG2_FRAC_DITHER_EN, tempReg) != 0UL);
+    config->fracEn = (_FLD2VAL(CLK_PLL400M_CONFIG2_FRAC_EN,    tempReg) != 0UL);
 
     tempReg = SRSS_CLK_PLL_400M_CONFIG3(pllNum);
     config->sscgDepth  = (uint8_t)_FLD2VAL(CLK_PLL400M_CONFIG3_SSCG_DEPTH,  tempReg);
     config->sscgRate   = (uint8_t)_FLD2VAL(CLK_PLL400M_CONFIG3_SSCG_RATE, tempReg);
-    config->sscgEn     = (bool)_FLD2VAL(CLK_PLL400M_CONFIG3_SSCG_EN,    tempReg);
+    config->sscgEn = (_FLD2VAL(CLK_PLL400M_CONFIG3_SSCG_EN,    tempReg) != 0UL);
 
     retVal = CY_SYSCLK_SUCCESS;
 
@@ -7246,23 +7247,23 @@ cy_en_sysclk_status_t Cy_SysClk_DpllLpGetConfiguration(uint32_t pllNum, cy_stc_p
     config->lpPllCfg->referenceDiv = (uint8_t)_FLD2VAL(CLK_DPLL_LP_CONFIG_REFERENCE_DIV, tempReg);
     config->lpPllCfg->outputDiv    = (uint8_t)_FLD2VAL(CLK_DPLL_LP_CONFIG_OUTPUT_DIV,    tempReg);
 #if defined (CY_IP_MXS22SRSS)
-    config->lpPllCfg->pllDcoMode   = (bool)_FLD2VAL(CLK_DPLL_LP_CONFIG_PLL_DCO_MODE,tempReg);
+    config->lpPllCfg->pllDcoMode = (_FLD2VAL(CLK_DPLL_LP_CONFIG_PLL_DCO_MODE,tempReg) != 0UL);
 #else
-    config->lpPllCfg->pllDcoMode   = (bool)_FLD2VAL(CLK_DPLL_LP_CONFIG_PLL_DCO_CODE_MULT,tempReg);
+    config->lpPllCfg->pllDcoMode = (_FLD2VAL(CLK_DPLL_LP_CONFIG_PLL_DCO_CODE_MULT,tempReg) != 0UL);
 #endif
     config->lpPllCfg->outputMode   = (cy_en_fll_pll_output_mode_t)((uint32_t)_FLD2VAL(CLK_DPLL_LP_CONFIG_BYPASS_SEL, tempReg));
 
     tempReg = SRSS_CLK_DPLL_LP_CONFIG2(pllNum);
     config->lpPllCfg->fracDiv      = _FLD2VAL(CLK_DPLL_LP_CONFIG2_FRAC_DIV,  tempReg);
-    config->lpPllCfg->fracDitherEn = (bool)_FLD2VAL(CLK_DPLL_LP_CONFIG2_FRAC_DITHER_EN, tempReg);
-    config->lpPllCfg->fracEn       = (bool)_FLD2VAL(CLK_DPLL_LP_CONFIG2_FRAC_EN,    tempReg);
+    config->lpPllCfg->fracDitherEn = (_FLD2VAL(CLK_DPLL_LP_CONFIG2_FRAC_DITHER_EN, tempReg) != 0UL);
+    config->lpPllCfg->fracEn = (_FLD2VAL(CLK_DPLL_LP_CONFIG2_FRAC_EN,    tempReg) != 0UL);
 
     tempReg = SRSS_CLK_DPLL_LP_CONFIG3(pllNum);
     config->lpPllCfg->sscgDepth  = (uint8_t)_FLD2VAL(CLK_DPLL_LP_CONFIG3_SSCG_DEPTH,  tempReg);
     config->lpPllCfg->sscgRate   = (uint8_t)_FLD2VAL(CLK_DPLL_LP_CONFIG3_SSCG_RATE, tempReg);
-    config->lpPllCfg->sscgDitherEn   = (bool)_FLD2VAL(CLK_DPLL_LP_CONFIG3_SSCG_DITHER_EN, tempReg);
-    config->lpPllCfg->sscgMode   = (bool)_FLD2VAL(CLK_DPLL_LP_CONFIG3_SSCG_MODE, tempReg);
-    config->lpPllCfg->sscgEn     = (bool)_FLD2VAL(CLK_DPLL_LP_CONFIG3_SSCG_EN,    tempReg);
+    config->lpPllCfg->sscgDitherEn = (_FLD2VAL(CLK_DPLL_LP_CONFIG3_SSCG_DITHER_EN, tempReg) != 0UL);
+    config->lpPllCfg->sscgMode = (_FLD2VAL(CLK_DPLL_LP_CONFIG3_SSCG_MODE, tempReg) != 0UL);
+    config->lpPllCfg->sscgEn = (_FLD2VAL(CLK_DPLL_LP_CONFIG3_SSCG_EN,    tempReg) != 0UL);
 
 #if (defined (CY_IP_MXS40SSRSS) && (SRSS_NUM_TOTAL_PLL > 0UL))
 
@@ -7271,7 +7272,7 @@ cy_en_sysclk_status_t Cy_SysClk_DpllLpGetConfiguration(uint32_t pllNum, cy_stc_p
     config->lpPllCfg->accMode   = (uint8_t)_FLD2VAL(CLK_DPLL_LP_CONFIG4_ACC_MODE, tempReg);
     config->lpPllCfg->tdcMode   = (uint8_t)_FLD2VAL(CLK_DPLL_LP_CONFIG4_TDC_MODE, tempReg);
     config->lpPllCfg->pllTg   = (uint8_t)_FLD2VAL(CLK_DPLL_LP_CONFIG4_PLL_TG, tempReg);
-    config->lpPllCfg->accCntLock     = (bool)_FLD2VAL(CLK_DPLL_LP_CONFIG4_ACC_CNT_LOCK, tempReg);
+    config->lpPllCfg->accCntLock = (_FLD2VAL(CLK_DPLL_LP_CONFIG4_ACC_CNT_LOCK, tempReg) != 0UL);
 
     tempReg = SRSS_CLK_DPLL_LP_CONFIG5(pllNum);
     config->lpPllCfg->kiInt  = (uint8_t)_FLD2VAL(CLK_DPLL_LP_CONFIG5_KI_INT,  tempReg);
@@ -7788,17 +7789,17 @@ cy_en_sysclk_status_t Cy_SysClk_DpllHpGetConfiguration(uint32_t pllNum, cy_stc_p
     config->hpPllCfg->pDiv          = (uint8_t)_FLD2VAL(CLK_DPLL_HP_CONFIG_PLL_FREQ_PDIV_SEL, tempReg);
     config->hpPllCfg->kDiv          = (uint8_t)_FLD2VAL(CLK_DPLL_HP_CONFIG_PLL_FREQ_KDIV_SEL, tempReg);
     config->hpPllCfg->outputMode    = (cy_en_fll_pll_output_mode_t)((uint32_t)_FLD2VAL(CLK_DPLL_HP_CONFIG_BYPASS_SEL, tempReg));
-    config->hpPllCfg->pllEn         = (bool)_FLD2VAL(CLK_DPLL_HP_CONFIG_ENABLE, tempReg);
+    config->hpPllCfg->pllEn = (_FLD2VAL(CLK_DPLL_HP_CONFIG_ENABLE, tempReg) != 0UL);
 
     tempReg = SRSS_CLK_DPLL_HP_CONFIG2(pllNum);
     config->hpPllCfg->nDivFract     = (uint32_t)_FLD2VAL(CLK_DPLL_HP_CONFIG2_PLL_FREQ_NDIV_FRACT_SEL, tempReg);
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Cast of composite expression of essential type unsigned to essential type enum');
-    config->hpPllCfg->freqModeSel   = (cy_en_wait_mode_select_t)_FLD2VAL(CLK_DPLL_HP_CONFIG2_PLL_FREQ_MODE_SEL, tempReg);
+    uint32_t freqModeSelValue = _FLD2VAL(CLK_DPLL_HP_CONFIG2_PLL_FREQ_MODE_SEL, tempReg);
+    config->hpPllCfg->freqModeSel = (cy_en_wait_mode_select_t)freqModeSelValue;
     config->hpPllCfg->ivrTrim       = (uint8_t)_FLD2VAL(CLK_DPLL_HP_CONFIG2_PLL_IVR_TRIM, tempReg);
 
     tempReg = SRSS_CLK_DPLL_HP_CONFIG3(pllNum);
-    config->hpPllCfg->clkrSel       = (bool)_FLD2VAL(CLK_DPLL_HP_CONFIG3_PLL_CLKR_SEL, tempReg);
-    config->hpPllCfg->fdsmSel       = (bool)_FLD2VAL(CLK_DPLL_HP_CONFIG3_PLL_FDSM_SEL, tempReg);
+    config->hpPllCfg->clkrSel = (_FLD2VAL(CLK_DPLL_HP_CONFIG3_PLL_CLKR_SEL, tempReg) != 0UL);
+    config->hpPllCfg->fdsmSel = (_FLD2VAL(CLK_DPLL_HP_CONFIG3_PLL_FDSM_SEL, tempReg) != 0UL);
 
     tempReg = SRSS_CLK_DPLL_HP_CONFIG4(pllNum);
     config->hpPllCfg->alphaCoarse   = (uint8_t)_FLD2VAL(CLK_DPLL_HP_CONFIG4_PLL_LF_LC_ALPHA, tempReg);
@@ -7812,7 +7813,7 @@ cy_en_sysclk_status_t Cy_SysClk_DpllHpGetConfiguration(uint32_t pllNum, cy_stc_p
     tempReg = SRSS_CLK_DPLL_HP_CONFIG5(pllNum);
     config->hpPllCfg->alphaExt      = (uint8_t)_FLD2VAL(CLK_DPLL_HP_CONFIG5_PLL_LF_ALPHA, tempReg);
     config->hpPllCfg->betaExt       = (uint8_t)_FLD2VAL(CLK_DPLL_HP_CONFIG5_PLL_LF_BETA, tempReg);
-    config->hpPllCfg->lfEn          = (bool)_FLD2VAL(CLK_DPLL_HP_CONFIG5_PLL_LF_SET_PARAMS, tempReg);
+    config->hpPllCfg->lfEn = (_FLD2VAL(CLK_DPLL_HP_CONFIG5_PLL_LF_SET_PARAMS, tempReg) != 0UL);
 
     tempReg = SRSS_CLK_DPLL_HP_TRIGMOD(pllNum);
     config->hpPllCfg->tmodFreq     = (uint16_t)_FLD2VAL(CLK_DPLL_HP_TRIGMOD_PLL_TRIMOD_FREQ, tempReg);
@@ -7820,22 +7821,22 @@ cy_en_sysclk_status_t Cy_SysClk_DpllHpGetConfiguration(uint32_t pllNum, cy_stc_p
 
     tempReg = SRSS_CLK_DPLL_HP_TRIGMOD2(pllNum);
     config->hpPllCfg->tmodRate      = (uint32_t)_FLD2VAL(CLK_DPLL_HP_TRIGMOD2_PLL_TRIMOD_RATE, tempReg);
-    config->hpPllCfg->tmodEn        = (bool)_FLD2VAL(CLK_DPLL_HP_TRIGMOD2_PLL_TRIMOD_EN, tempReg);
-    config->hpPllCfg->tmodStop      = (bool)_FLD2VAL(CLK_DPLL_HP_TRIGMOD2_PLL_TRIMOD_STP, tempReg);
+    config->hpPllCfg->tmodEn = (_FLD2VAL(CLK_DPLL_HP_TRIGMOD2_PLL_TRIMOD_EN, tempReg) != 0UL);
+    config->hpPllCfg->tmodStop = (_FLD2VAL(CLK_DPLL_HP_TRIGMOD2_PLL_TRIMOD_STP, tempReg) != 0UL);
 
     tempReg = SRSS_CLK_DPLL_HP_STATUS(pllNum);
-    config->hpPllCfg->pllLocked      = (bool)_FLD2VAL(CLK_DPLL_HP_STATUS_LOCKED, tempReg);
-    config->hpPllCfg->pllUnlock      = (bool)_FLD2VAL(CLK_DPLL_HP_STATUS_UNLOCK_OCCURRED, tempReg);
-    config->hpPllCfg->lockDetReset   = (bool)_FLD2VAL(CLK_DPLL_HP_STATUS_PLL_LOCKDET_RES, tempReg);
-    config->hpPllCfg->lockDetRstAck  = (bool)_FLD2VAL(CLK_DPLL_HP_STATUS_PLL_LOCKDET_RES_ACK, tempReg);
+    config->hpPllCfg->pllLocked = (_FLD2VAL(CLK_DPLL_HP_STATUS_LOCKED, tempReg) != 0UL);
+    config->hpPllCfg->pllUnlock = (_FLD2VAL(CLK_DPLL_HP_STATUS_UNLOCK_OCCURRED, tempReg) != 0UL);
+    config->hpPllCfg->lockDetReset = (_FLD2VAL(CLK_DPLL_HP_STATUS_PLL_LOCKDET_RES, tempReg) != 0UL);
+    config->hpPllCfg->lockDetRstAck = (_FLD2VAL(CLK_DPLL_HP_STATUS_PLL_LOCKDET_RES_ACK, tempReg) != 0UL);
 
     tempReg = SRSS_CLK_DPLL_HP_DUTYCAL_CTRL(pllNum);
     config->hpPllCfg->dcCalDelta    = (uint8_t)_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTYCAL_DELTA, tempReg);
-    config->hpPllCfg->dcRatioStatus = (bool)_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTY_CAL_RATIO_OK, tempReg);
-    config->hpPllCfg->dcStatus      = (bool)_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTY_CAL_OK, tempReg);
+    config->hpPllCfg->dcRatioStatus = (_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTY_CAL_RATIO_OK, tempReg) != 0UL);
+    config->hpPllCfg->dcStatus = (_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTY_CAL_OK, tempReg) != 0UL);
     config->hpPllCfg->dcTarget      = (uint16_t)_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTYCAL_TARGET, tempReg);
-    config->hpPllCfg->dcEnRingOsc   = (bool)_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTYCAL_CTRL_RG_EN, tempReg);
-    config->hpPllCfg->dcEn          = (bool)_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTYCAL_EN, tempReg);
+    config->hpPllCfg->dcEnRingOsc = (_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTYCAL_CTRL_RG_EN, tempReg) != 0UL);
+    config->hpPllCfg->dcEn = (_FLD2VAL(CLK_DPLL_HP_DUTYCAL_CTRL_PLL_DUTYCAL_EN, tempReg) != 0UL);
 
     retVal = CY_SYSCLK_SUCCESS;
 
@@ -7924,12 +7925,10 @@ uint32_t Cy_SysClk_DpllHpGetFrequency(uint32_t pllNum)
         freq = Cy_SysClk_ClkPathMuxGetFrequency(pllNum + SRSS_DPLL_HP_0_PATH_NUM);
         if(0U == nDivFract)
         {
-            CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.3','unsigned 64-bit int" to different or narrower essential type "unsigned 32-bit int');
-            freq = (uint32_t)((uint64_t)freq * ((uint64_t)nDiv)) / (((uint64_t)pDiv) * ((uint64_t)kDiv));
+            freq = (uint32_t)((uint32_t)((uint64_t)freq * ((uint64_t)nDiv)) / (((uint64_t)pDiv) * ((uint64_t)kDiv)));
         }
         else
         {
-            CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.3','unsigned 64-bit int" to different or narrower essential type "unsigned 32-bit int');
             freq = (uint32_t)((((uint64_t)freq * (((uint64_t)nDiv << SRSS_DPLL_HP_FRAC_BIT_COUNT) + (uint64_t)nDivFract)) / ((uint64_t)pDiv * (uint64_t)kDiv)) >> SRSS_DPLL_HP_FRAC_BIT_COUNT);
         }
     }
@@ -8475,7 +8474,7 @@ cy_en_sysclk_status_t Cy_SysClk_StartClkMeasurementCounters(cy_en_meas_clks_t cl
             }
             else
             { /* PATH or CLKHF */
-                clkOutputFastVal |= _VAL2FLD(SRSS_CLK_OUTPUT_FAST_FAST_SEL0, (((uint32_t)clock1 >> 8) & 0xFUL) /*use enum bits [11:8]*/);
+                clkOutputFastVal |= _VAL2FLD(SRSS_CLK_OUTPUT_FAST_FAST_SEL0, (((uint32_t)clock1 >> 8U) & 0xFUL) /*use enum bits [11:8]*/);
                 clkOutputFastMask |= SRSS_CLK_OUTPUT_FAST_FAST_SEL0_Msk;
 
                 if (clock1 < CY_SYSCLK_MEAS_CLK_CLKHFS)
@@ -8508,7 +8507,7 @@ cy_en_sysclk_status_t Cy_SysClk_StartClkMeasurementCounters(cy_en_meas_clks_t cl
             }
             else
             { /* PATH or CLKHF */
-                clkOutputFastVal |= _VAL2FLD(SRSS_CLK_OUTPUT_FAST_FAST_SEL1, (((uint32_t)clock2 >> 8) & 0xFUL) /*use enum bits [11:8]*/);
+                clkOutputFastVal |= _VAL2FLD(SRSS_CLK_OUTPUT_FAST_FAST_SEL1, (((uint32_t)clock2 >> 8U) & 0xFUL) /*use enum bits [11:8]*/);
                 clkOutputFastMask |= SRSS_CLK_OUTPUT_FAST_FAST_SEL1_Msk;
 
                 if (clock2 < CY_SYSCLK_MEAS_CLK_CLKHFS)
@@ -8591,6 +8590,97 @@ uint32_t Cy_SysClk_ClkMeasurementCountersGetFreq(bool measuredClock, uint32_t re
 
     return (retVal);
 }
+
+
+#if defined (CY_IP_MXS40SSRSS) || defined (CY_IP_MXS40SRSS)
+#define CY_SYSCLK_CLOCK_MEAS_POLL_TIMEOUT    (1000000UL)
+#define CY_SYSCLK_CLOCK_MEAS_MICRO_SCALER    (1000000ULL)
+
+cy_en_sysclk_status_t Cy_SysClk_ClockStartMeasurement(cy_en_meas_clks_t referenceClock,
+                                                       uint32_t referenceFrequency,
+                                                       uint32_t referenceCount,
+                                                       cy_en_meas_clks_t measuredClock)
+{
+    cy_en_sysclk_status_t retVal = CY_SYSCLK_BAD_PARAM;
+
+    if ((0UL != referenceFrequency) && (0UL != referenceCount) && (referenceClock != measuredClock))
+    {
+        retVal = Cy_SysClk_StartClkMeasurementCounters(referenceClock, referenceCount, measuredClock);
+
+        if (CY_SYSCLK_SUCCESS == retVal)
+        {
+            clockCompensationReferenceFrequency = referenceFrequency;
+            clockCompensationMeasurementActive = true;
+        }
+    }
+
+    return (retVal);
+}
+
+void Cy_SysClk_ClockStopMeasurement(void)
+{
+    if (clockCompensationMeasurementActive)
+    {
+        clockCompensationMeasurementActive = false;
+        clockCompensationReferenceFrequency = 0UL;
+
+        /* Release the Deep Sleep lock taken by the measurement counters. */
+        clkCounting = false;
+    }
+}
+
+cy_en_sysclk_status_t Cy_SysClk_ClockCompensate(uint32_t desiredDelayUs, uint32_t * compensatedCycles)
+{
+    cy_en_sysclk_status_t retVal = CY_SYSCLK_INVALID_STATE;
+    uint32_t timeout = CY_SYSCLK_CLOCK_MEAS_POLL_TIMEOUT;
+
+    if ((0UL == desiredDelayUs) || (NULL == compensatedCycles))
+    {
+        retVal = CY_SYSCLK_BAD_PARAM;
+    }
+    else if (clockCompensationMeasurementActive)
+    {
+        while ((!Cy_SysClk_ClkMeasurementCountersDone()) && (0UL != timeout))
+        {
+            timeout--;
+        }
+
+        if (0UL != timeout)
+        {
+            uint32_t measuredFrequency = Cy_SysClk_ClkMeasurementCountersGetFreq(true,
+                                                           clockCompensationReferenceFrequency);
+            clockCompensationMeasurementActive = false;
+            clockCompensationReferenceFrequency = 0UL;
+
+            if (0UL != measuredFrequency)
+            {
+                uint64_t cycleCount = CY_SYSLIB_DIV_ROUND(((uint64_t)measuredFrequency * (uint64_t)desiredDelayUs),
+                                                           CY_SYSCLK_CLOCK_MEAS_MICRO_SCALER);
+
+                if ((0ULL != cycleCount) && (cycleCount <= 0xFFFFFFFFULL))
+                {
+                    *compensatedCycles = (uint32_t)cycleCount;
+                    retVal = CY_SYSCLK_SUCCESS;
+                }
+                else
+                {
+                    retVal = CY_SYSCLK_BAD_PARAM;
+                }
+            }
+        }
+        else
+        {
+            retVal = CY_SYSCLK_TIMEOUT;
+        }
+    }
+    else
+    {
+        retVal = CY_SYSCLK_INVALID_STATE;
+    }
+
+    return (retVal);
+}
+#endif /* defined (CY_IP_MXS40SSRSS) || defined (CY_IP_MXS40SRSS) */
 
 
 /* ========================================================================== */
@@ -8739,8 +8829,6 @@ cy_en_syspm_status_t Cy_SysClk_DeepSleepCallback(cy_stc_syspm_callback_params_t 
 /* Value to indicate invalid HF NUM */
 #define CY_SYSCLK_INVALID_HF_NUM (0xFFFFFFFFUL)
 /** \endcond */
-CY_MISRA_DEVIATE_BLOCK_START('MISRA C-2012 Rule 18.1', 5, \
-'Suppressing taking true and false branch.')
 uint32_t Cy_Sysclk_PeriPclkGetClkHfNum(uint32_t ipBlock)
 {
 #if (defined (CY_IP_MXS40SRSS) && (defined (CY_IP_MXPERI) && (CY_IP_MXPERI_VERSION < 3U)))
@@ -8954,7 +9042,6 @@ uint32_t Cy_SysClk_PeriPclkGetFrequency(en_clk_dst_t ipBlock, cy_en_divider_type
 
     return (freq);
 }
-CY_MISRA_BLOCK_END('MISRA C-2012 Rule 18.1')
 
 
 /* ========================================================================== */
@@ -9012,8 +9099,8 @@ void Cy_SysClk_ClkPwrSetSource(cy_en_clkpwr_in_sources_t source)
 
 cy_en_clkpwr_in_sources_t Cy_SysClk_ClkPwrGetSource(void)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to cy_en_clkpwr_in_sources_t enum.');
-    return ((cy_en_clkpwr_in_sources_t)(_FLD2VAL(PWRMODE_CLK_SELECT_CLK_PWR_MUX, PWRMODE_PWR_SELECT)));
+    uint32_t regValue = _FLD2VAL(PWRMODE_CLK_SELECT_CLK_PWR_MUX, PWRMODE_PWR_SELECT);
+    return (cy_en_clkpwr_in_sources_t)regValue;
 }
 
 #endif
@@ -9028,8 +9115,8 @@ cy_en_clkpwr_in_sources_t Cy_SysClk_ClkPwrGetSource(void)
 uint32_t Cy_SysClk_ClkRefGetFrequency(void)
 {
     uint32_t freq;
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to cy_en_clkhf_csv_ref_clk_t enum.');
-    cy_en_clkhf_csv_ref_clk_t monSrc = (cy_en_clkhf_csv_ref_clk_t) _FLD2VAL(SRSS_CSV_REF_SEL_REF_MUX, SRSS_CSV_REF_SEL);
+    uint32_t monSrcValue = _FLD2VAL(SRSS_CSV_REF_SEL_REF_MUX, SRSS_CSV_REF_SEL);
+    cy_en_clkhf_csv_ref_clk_t monSrc = (cy_en_clkhf_csv_ref_clk_t)monSrcValue;
     freq = Cy_SysClk_ClkHfCsvGetRefFrequency(monSrc);
 
     return (freq);
@@ -9067,7 +9154,7 @@ cy_en_sysclk_status_t Cy_SysClk_ClkRefCsvManualConfigure(cy_en_clkref_csv_ref_cl
     CY_ASSERT_L1(csvConfig->upperLimit > CSV_MIN_TARGET_VAL);
     CY_ASSERT_L1(csvConfig->lowerLimit < csvConfig->upperLimit -1UL);
     CY_ASSERT_L1(monitorFreq > 0UL);
-    CY_ASSERT_L1((int32_t) csvConfig->startTime >= (((int32_t)(((float32_t)(csvConfig->period +3UL)) * (f_refFreq / f_monitorFreq))) - ((int32_t)csvConfig->upperLimit)));
+    CY_ASSERT_L1((int32_t) csvConfig->startTime >= (((int32_t)(float32_t)(((float32_t)csvConfig->period + 3.0F) * (f_refFreq / f_monitorFreq))) - ((int32_t)csvConfig->upperLimit)));
 
     (void) monitorFreq; /* Used only in Assert comparison. */
     (void) refFreq;  /* Used only in Assert comparison.  */
@@ -9099,19 +9186,17 @@ cy_en_sysclk_status_t Cy_SysClk_ClkRefCsvConfigure(cy_en_clkref_csv_ref_clk_t re
 
     if(monitorFreq > 0UL && refFreq > 0UL)
     {
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.lowerLimit = (uint32_t) ((float32_t)target - (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F)));
+        float32_t lowerLimitValue = (float32_t)target - (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.lowerLimit = (uint32_t)lowerLimitValue;
+        float32_t upperLimitValue = (float32_t)target + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.upperLimit = (uint32_t)upperLimitValue;
+        float32_t periodValue = ((float32_t) target) / (f_refFreq / f_monitorFreq);
+        csvConfig.period     = (uint32_t)periodValue;
 
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.upperLimit = (uint32_t) ((float32_t)target + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F)));
-
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.period =  (uint32_t) (((float32_t) target) / (f_refFreq / f_monitorFreq));
-
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.startTime = (uint32_t) ((((float32_t)(csvConfig.period + 3UL)) * (f_refFreq / f_monitorFreq))
+        float32_t startTimeValue = (((float32_t)csvConfig.period + 3.0F) * (f_refFreq / f_monitorFreq))
                                 + (CSV_MIN_STARTUP_DELAY * f_refFreq)
-                                + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F))) + 1U;
+                                + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.startTime  = (uint32_t)startTimeValue + 1U;
 
         retVal= Cy_SysClk_ClkRefCsvManualConfigure(refClk, &csvConfig);
     }
@@ -9185,7 +9270,7 @@ cy_en_sysclk_status_t Cy_SysClk_ClkIloCsvManualConfigure(cy_en_clkilo_csv_ref_cl
     CY_ASSERT_L1(csvConfig->upperLimit > CSV_MIN_TARGET_VAL);
     CY_ASSERT_L1(csvConfig->lowerLimit < csvConfig->upperLimit -1UL);
     CY_ASSERT_L1(monitorFreq > 0UL);
-    CY_ASSERT_L1((int32_t) csvConfig->startTime >= (((int32_t)(((float32_t)(csvConfig->period +3UL)) * (f_refFreq / f_monitorFreq))) - ((int32_t)csvConfig->upperLimit)));
+    CY_ASSERT_L1((int32_t) csvConfig->startTime >= (((int32_t)(float32_t)(((float32_t)csvConfig->period + 3.0F) * (f_refFreq / f_monitorFreq))) - ((int32_t)csvConfig->upperLimit)));
 
     (void) monitorFreq; /* Used only in Assert comparison. */
     (void) refFreq;  /* Used only in Assert comparison.  */
@@ -9217,19 +9302,17 @@ cy_en_sysclk_status_t Cy_SysClk_ClkIloCsvConfigure(cy_en_clkilo_csv_ref_clk_t re
 
     if(monitorFreq > 0UL && refFreq > 0UL)
     {
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.lowerLimit = (uint32_t) ((float32_t)target - (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F)));
+        float32_t lowerLimitValue = (float32_t)target - (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.lowerLimit = (uint32_t)lowerLimitValue;
+        float32_t upperLimitValue = (float32_t)target + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.upperLimit = (uint32_t)upperLimitValue;
+        float32_t periodValue = (float32_t)target / (f_refFreq / f_monitorFreq);
+        csvConfig.period     = (uint32_t)periodValue;
 
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.upperLimit = (uint32_t) ((float32_t)target + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F)));
-
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.period =  (uint32_t) ((float32_t)target / (f_refFreq / f_monitorFreq));
-
-        CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to uint32_t.');
-        csvConfig.startTime = (uint32_t) ((((float32_t)(csvConfig.period + 3UL)) * (f_refFreq / f_monitorFreq))
+        float32_t startTimeValue = (((float32_t)csvConfig.period + 3.0F) * (f_refFreq / f_monitorFreq))
                                 + (CSV_MIN_STARTUP_DELAY * f_refFreq)
-                                + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F))) + 1U;
+                                + (((float32_t)CSV_MIN_TARGET_VAL / 100.0F) * ((float32_t)accuracy / 2.0F));
+        csvConfig.startTime  = (uint32_t)startTimeValue + 1U;
 
         retVal= Cy_SysClk_ClkIloCsvManualConfigure(refClk, &csvConfig);
     }

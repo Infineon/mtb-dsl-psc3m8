@@ -26,7 +26,7 @@
 * limitations under the License.
 *****************************************************************************-->
 
-<Personality id="mxs40mscv3lp" name="MSCLP" version="3.0" xmlns="http://cypress.com/xsd/cyhwpersonality_v7">
+<Personality id="mxs40mscv3lp" name="MSCLP" version="1.0" xmlns="http://cypress.com/xsd/cyhwpersonality_v7">
 
   <Dependencies>
     <IpBlock name="mxs40mscv3lp" />
@@ -35,53 +35,56 @@
 
   <ExposedMembers>
     <ExposedMember key="suppressCodeGen" paramId="suppressAmuxCodeGen" />
-    <ExposedMember key="CapSenseEnable" paramId="CapSenseEnable" />
+    <ExposedMember key="MultiSenseEnable" paramId="MultiSenseEnable" />
     <ExposedMember key="operationMode" paramId="operationMode" />
   </ExposedMembers>
 
   <Parameters>
     <!-- makes hidden parameters visible for debug purposes -->
-    <ParamBool id="debug" name="debug" group="Internal" default="false" visible="false" editable="false" desc="" />
+    <ParamBool id="debug" name="debug" group="Internal" default="false"
+                 visible="false" editable="false" desc="Visible for debug purposes" />
 
     <!-- MSCLP instance number -->
     <ParamString id="InstNumber" name="InstNumber" group="Internal" default="`${getInstNumber(&quot;msclp&quot;)}`"
-                 visible="`${debug}`" editable="false" desc="MSCLP Instance name number." />
+                 visible="false" editable="false" desc="MSCLP Instance name number." />
 
     <!-- MSCLP instance name -->
     <ParamString id="mscInstanceName" name="MSCLP Instance Name" group="Internal" default="`${INST_NAME}`"
-                 visible="`${debug}`" editable="true" desc="Instance name set by CAPSENSE™ Configurator" />
-
-    <!-- PDL documentation -->
-    <ParamDoc id="pdlDoc" name="Configuration Help" group="Peripheral Documentation"
-              default="file:///`${cy_libs_path()}`/docs/pdl_api_reference_manual/html/group__group__msclp.html"
-              linkText="Open MSCLP Documentation" visible="true" desc="Opens the Peripheral Driver Library Documentation" />
+                 visible="true" editable="true" desc="Instance name set by Multi-Sense Configurator" />
 
     <!-- ExposedMember -->
     <ParamBool id="suppressAmuxCodeGen" name="Suppress Amuxbus Configuration Code Generation" group="Internal"
                default="true" visible="false" editable="false"
                desc="Prevents pins connected to this personality to generate configuration code" />
 
+    <!-- PDL documentation -->
+    <ParamDoc id="pdlDoc" name="Configuration Help" group="Peripheral Documentation"
+              default="file:///`${cy_libs_path()}`/docs/pdl_api_reference_manual/html/group__group__msclp.html"
+              linkText="Open MSCLP Documentation" visible="true" desc="Opens the Peripheral Driver Library Documentation" />
+
     <!-- VDDA Voltage query -->
     <!-- Not needed for MSCLP -->
-    <ParamBool id="isPowerEnabled" name="Is Power Enabled" group="System"
-               default="`${isBlockUsed(&quot;srss[0].power[0]&quot;)}`" visible="`${debug}`" editable="false" desc="" />
+    <ParamBool id="isPowerEnabled" name="Power Enabled" group="System"
+               default="`${isBlockUsed(&quot;srss[0].power[0]&quot;)}`" visible="true" editable="false" desc="Power Enabled" />
     <ParamRange id="vddaMv" name="VDDA Voltage (mV)" group="System"
                 default="`${isPowerEnabled ? getExposedMember(&quot;srss[0].power[0]&quot;, &quot;vddaMv&quot;) : 3300}`"
-                min="0" max="5000" resolution="1" visible="`${debug}`" editable="false" desc="VDDA voltage in millivolts" />
+                min="0" max="3600" resolution="1" visible="true" editable="false" desc="VDDA voltage in millivolts" />
 
-    <!-- Clock -->
+    <!-- Clocks -->
+    <!-- Clock Parameters -->
+    <!-- Clock LF -->
     <ParamString id="clkLfRsc" name="CLK_LF Resource" group="System" default="srss[0].clock[0].lfclk[0]"
-                 visible="`${debug}`" editable="false" desc="" />
+                 visible="true" editable="false" desc="" />
     <ParamBool id="clkLfOk" name="CLK_LF Valid" group="System" default="`${isBlockUsed(clkLfRsc)}`"
-               visible="`${debug}`" editable="false" desc="Checks whether CLK_LF is enabled" />
+               visible="true" editable="false" desc="Checks whether CLK_LF is enabled" />
 
-    <!-- CAPSENSE™ -->
-    <ParamBool id="CapSenseEnable" name="Enable CAPSENSE™" group="CapSense" default="true"
-               visible="false" editable="false" desc="Enables CAPSENSE™ function of sensing hardware block" />
+    <!-- MULTISENSE -->
+    <ParamBool id="MultiSenseEnable" name="Enable Multi-Sense" group="Multi-Sense" default="true"
+               visible="true" editable="false" desc="Enables Multi-Sense function of sensing hardware block" />
 
     <!-- External Frame Start Signal Pin Assignment -->
     <ParamBool id="extFrmStartEn" name="External Frame Start Sync Enable" group="System" default="false"
-               visible="`${debug}`" editable="true" desc="Enables external frame start synchronization" />
+               visible="false" editable="true" desc="Enables external frame start synchronization" />
 
     <ParamSignal port="ext_frm_start[0]" name="External Frame Start Signal" group="System" visible="`${extFrmStartEn}`"
                  desc="Choose a signal for an external frame start" canBeEmpty="`${!extFrmStartEn}`" >
@@ -95,11 +98,11 @@
 
     <ParamString id="ExtFrmStartBlock" name="ExtFrmStartBlock" group="System"
       default="`${extFrmStartEn ? getBlockFromSignal(&quot;ext_frm_start[0]&quot;) : &quot;&quot;}`"
-      visible="`${debug}`" editable="false" desc="" />
+      visible="false" editable="false" desc="" />
 
       <ParamBool id="ExtFrmStartSigIsUsed" name="ExtFrmStartSigIsUsed" group="System"
       default="`${extFrmStartEn &amp;&amp; isBlockUsed(ExtFrmStartBlock)}`"
-      visible="`${debug}`" editable="false" desc="" />
+      visible="false" editable="false" desc="" />
 
       <ParamRange id="ExtFrmStartSigPortNum" name="ExtFrmStartSigPortNum" group="System"
       default="`${ExtFrmStartSigIsUsed ? getInstFromLocation(getParamValue(&quot;ExtFrmStartBlock&quot;), &quot;port&quot;) : &quot;0&quot;}`"
@@ -110,37 +113,34 @@
       min="0" max="7" resolution="1" visible="`${debug &amp;&amp; ExtFrmStartSigIsUsed}`" editable="false" desc="" />
 
     <!-- Sensor Assignment -->
-    <ParamString id="SensePadNr" name="SNS_PAD_NUMBER" group="CapSense"
+    <ParamString id="SensePadNr" name="SNS_PAD_NUMBER" group="Multi-Sense"
                  default="`${lookupExpression(&quot;SENSE_PAD_NR&quot;)}`"
-                 visible="`${debug}`" editable="false" desc="The maximum possible sensor number" />
+                 visible="true" editable="false" desc="The maximum possible sensor number" />
 
-    <ParamRange id="SensorCount" name="Sensor count" group="CapSense"
+    <ParamRange id="SensorCount" name="Sensor count" group="Multi-Sense"
                 default="0" min="0" max="`${SensePadNr}`" resolution="1"
-                visible="`${debug}`" editable="true" desc="Sensor count" />
-    <ParamRange id="CapacitorCount" name="Capacitor count" group="CapSense"
+                visible="true" editable="true" desc="Sensor count" />
+    <ParamRange id="CapacitorCount" name="Capacitor count" group="Multi-Sense"
                 default="0" min="0" max="2" resolution="1"
-                visible="`${debug}`" editable="true" desc="Capacitor count" />
-    <ParamRange id="TotalCount" name="Total count" group="CapSense"
+                visible="true" editable="true" desc="Capacitor count" />
+    <ParamRange id="TotalCount" name="Total count" group="Multi-Sense"
                 default="`${(SensorCount + CapacitorCount)}`" min="0" max="34" resolution="1"
-                visible="`${debug}`" editable="false" desc="Total Sensor and Capacitor count" />
+                visible="true" editable="false" desc="Total Sensor and Capacitor count" />
 
     <Repeat count="32">
       <ParamString id="SensorName$idx" name="SensorName$idx" group="Internal" default=""
-                   visible="`${debug}`" editable="`${$idx &lt; SensorCount}`" desc="" />
+                   visible="false" editable="`${$idx &lt; SensorCount}`" desc="" />
     </Repeat>
     <Repeat count="2">
       <ParamString id="CapacitorName$idx" name="CapacitorName$idx" group="Internal" default=""
-                   visible="`${debug}`" editable="`${$idx &lt; CapacitorCount}`" desc="" />
+                   visible="false" editable="`${$idx &lt; CapacitorCount}`" desc="" />
     </Repeat>
     <Repeat count="2">
       <ParamString id="CapacitorNameInt$idx" name="CapacitorNameInt$idx" group="Internal" default="CY_`${mscInstanceName}`_`${CapacitorName$idx}`"
-                   visible="`${debug}`" editable="false" desc="" />
+                   visible="false" editable="false" desc="" />
     </Repeat>
 
     <ParamMux id="sense" name="Sensors" group="Sensors" allowedIp="^(msclp|ioss)">
-        <Constraint type="REQUIRE" targetLocation="ioss\[\d+\]\.port\[\d+\]\.pin.*" valid="true" >
-            <Resource value="msclp\[`${InstNumber}`\]\.sense\[.*" type="FIXED_FUNCTION" />
-        </Constraint>
         <Constraint type="DENY" targetLocation="ioss\[\d+\]\.port\[\d+\]\.pin.*" valid="true" >
             <Resource value="msclp\[`${InstNumber}`\]\.cmod\d+pad.*" type="FIXED_FUNCTION" />
         </Constraint>
@@ -150,7 +150,7 @@
            desc=""
            visible="`${$idx &lt; SensorCount}`"
            canBeEmpty="`${!($idx &lt; SensorCount)}`"
-           group="CAPSENSE™ Sensors"
+           group="Multi-Sense Sensors"
            repeatCount="32"/>
     </ParamMux>
 
@@ -161,7 +161,7 @@
       <Common port="amuxbus_a[0]" />
       <Common port="amuxbus_b[0]" />
       <Arm name="`${CapacitorName$idx}`"
-           desc=""
+           desc="Capacitor in Multi-Sense Block"
            visible="`${$idx &lt; CapacitorCount}`"
            canBeEmpty="`${!($idx &lt; CapacitorCount)}`"
            group="External Capacitors"
@@ -171,11 +171,11 @@
     <Repeat count="32">
       <ParamString id="SensorSignal$idx" name="SensorSignal$idx" group="Sensors"
       default="`${$idx &lt; SensorCount ? getBlockFromSignalValue(getMuxArmSignal(&quot;sense&quot;, $idx)) : &quot;&quot;}`"
-      visible="`${debug}`" editable="false" desc="" />
+      visible="false" editable="false" desc="" />
 
       <ParamBool id="SensorIsUsed$idx" name="SensorIsUsed$idx" group="Sensors"
       default="`${($idx &lt; SensorCount) &amp;&amp; isBlockUsed(SensorSignal$idx)}`"
-      visible="`${debug}`" editable="false" desc="" />
+      visible="false" editable="false" desc="" />
 
       <ParamRange id="SensorPortNum$idx" name="SensorPortNum$idx" group="Sensors"
       default="`${getInstFromLocation(getParamValue(&quot;SensorSignal$idx&quot;), &quot;port&quot;)}`"
@@ -189,11 +189,11 @@
     <Repeat count="2">
       <ParamString id="CmodSignal$idx" name="CmodSignal$idx" group="External Capacitors"
       default="`${getBlockFromSignalValue(getMuxArmSignal(&quot;cmod&quot;, $idx))}`"
-      visible="`${debug}`" editable="false" desc="" />
+      visible="false" editable="false" desc="" />
 
       <ParamBool id="CmodIsUsed$idx" name="CmodIsUsed$idx" group="External Capacitors"
       default="`${($idx &lt; CapacitorCount) &amp;&amp; isBlockUsed(CmodSignal$idx)}`"
-      visible="`${debug}`" editable="false" desc="" />
+      visible="false" editable="false" desc="" />
 
       <ParamRange id="CmodPortNum$idx" name="CmodPortNum$idx" group="External Capacitors"
       default="`${getInstFromLocation(getParamValue(&quot;CmodSignal$idx&quot;), &quot;port&quot;)}`"
@@ -215,7 +215,7 @@
 
   <ConfigFirmware>
     <!-- Includes -->
-    <ConfigInclude value="cy_msclp_c3s.h" include="true" />
+    <ConfigInclude value="cy_msclp.h" include="true" />
 
     <!-- Defines -->
     <!-- External Frame Start Signal Connection -->
@@ -266,14 +266,14 @@
                   include="`${SensorIsUsed$idx}`"
                   repeatCount="32" />
 
-    <ConfigDefine name="CY_`${mscInstanceName}`_HW" value="MSCLP`${InstNumber}`" public="true" include="true" />
+    <ConfigDefine name="CY_`${mscInstanceName}`_HW" value="MSCLP" public="true" include="true" />
     <ConfigDefine name="`${INST_NAME}`_HW" value="MSCLP`${InstNumber}`" public="true" include="true" />
     <ConfigDefine name="CY_`${mscInstanceName}`_IRQ" value="msclp_interrupt_IRQn" public="true" include="true" />
     <ConfigDefine name="`${INST_NAME}`_IRQ" value="msclp_interrupt_IRQn" public="true" include="true" />
     <ConfigDefine name="CY_`${mscInstanceName}`_LP_IRQ" value="msclp_interrupt_lp_IRQn" public="true" include="true" />
     <ConfigDefine name="`${INST_NAME}`_LP_IRQ" value="msclp_interrupt_lp_IRQn" public="true" include="true" />
     <ConfigStruct name="cy_msclp_`${InstNumber}`_context" type="cy_stc_msclp_context_t" const="false" public="true" include="true" >
-        <Member name="lockKey" value="CY_MSCLP_NONE_KEY" />
+         <Member name="lockKey" value="CY_MSCLP_NONE_KEY" />
     </ConfigStruct>
   </ConfigFirmware>
 </Personality>

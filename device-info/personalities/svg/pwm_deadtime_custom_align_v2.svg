@@ -34,6 +34,9 @@
 <!ENTITY DT_P0_CMPL "10">
 <!ENTITY DT_P1_OUT "10">
 <!ENTITY DT_P1_CMPL "10">
+<!-- Validation error overlay: opacity 0 hides it; ERROR_REASON holds the failing-parameter message -->
+<!ENTITY ERROR_OVERLAY_OPACITY "0">
+<!ENTITY ERROR_REASON "Configuration error">
 
 <!-- ==== Period 0 (top) line_out vertex X (dead-time shifted, _O) ==== -->
 <!ENTITY R0_OA "120"><!ENTITY R0_OB "300"><!ENTITY R0_OR "400"><!ENTITY R0_OC "400"><!ENTITY R0_OD "400"><!ENTITY R0_OE "770">
@@ -96,6 +99,14 @@
      time actually applies (Swapping Enable OFF); otherwise plain "DT"/"DT_N". -->
 <!ENTITY R1_LBL_OUT "DT_BUFF">
 <!ENTITY R1_LBL_CMPL "DT_BUFF_N">
+<!-- Period 0 compl dead-time label: "DT_N" with AMC, "DT" without (single DT drives both outputs). -->
+<!ENTITY R0_LBL_CMPL "DT_N">
+<!-- Period 0 apex + down-leg dead-time labels. In "Up/Down - TC on OVF and UNF" the
+     first terminal count is the apex overflow inside period 0, so the dead time from the
+     apex onward uses the buffered value ("DT_BUFF"/"DT_BUFF_N"); every other mode keeps
+     the active label. The up-leg brackets (before the first overflow) stay "DT"/"DT_N". -->
+<!ENTITY R0_LBL_OUT_DN "DT">
+<!ENTITY R0_LBL_CMPL_DN "DT_N">
 ]
 >
 
@@ -146,19 +157,19 @@
     <g opacity="&R0_GODT;"><line x1="70" y1="108" x2="&R0_ODTW;" y2="108"/><line x1="70" y1="105" x2="70" y2="111"/><line x1="&R0_ODTW;" y1="105" x2="&R0_ODTW;" y2="111"/><text x="&R0_ODTW;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT</text></g>
     <g opacity="&R0_GOA;"><line x1="&R0_RA;" y1="108" x2="&R0_OA;" y2="108"/><line x1="&R0_RA;" y1="105" x2="&R0_RA;" y2="111"/><line x1="&R0_OA;" y1="105" x2="&R0_OA;" y2="111"/><text x="&R0_OA;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT</text></g>
     <g opacity="&R0_GOB;"><line x1="&R0_RB;" y1="108" x2="&R0_OB;" y2="108"/><line x1="&R0_RB;" y1="105" x2="&R0_RB;" y2="111"/><line x1="&R0_OB;" y1="105" x2="&R0_OB;" y2="111"/><text x="&R0_OB;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT</text></g>
-    <g opacity="&R0_GOR;"><line x1="&R0_RR;" y1="108" x2="&R0_OR;" y2="108"/><line x1="&R0_RR;" y1="105" x2="&R0_RR;" y2="111"/><line x1="&R0_OR;" y1="105" x2="&R0_OR;" y2="111"/><text x="&R0_OR;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT</text></g>
-    <g opacity="&R0_GOC;"><line x1="&R0_RC;" y1="108" x2="&R0_OC;" y2="108"/><line x1="&R0_RC;" y1="105" x2="&R0_RC;" y2="111"/><line x1="&R0_OC;" y1="105" x2="&R0_OC;" y2="111"/><text x="&R0_OC;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT</text></g>
-    <g opacity="&R0_GOD;"><line x1="&R0_RD;" y1="108" x2="&R0_OD;" y2="108"/><line x1="&R0_RD;" y1="105" x2="&R0_RD;" y2="111"/><line x1="&R0_OD;" y1="105" x2="&R0_OD;" y2="111"/><text x="&R0_OD;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT</text></g>
-    <g opacity="&R0_GOE;"><line x1="&R0_RE;" y1="108" x2="&R0_OE;" y2="108"/><line x1="&R0_RE;" y1="105" x2="&R0_RE;" y2="111"/><line x1="&R0_OE;" y1="105" x2="&R0_OE;" y2="111"/><text x="&R0_OE;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT</text></g>
+    <g opacity="&R0_GOR;"><line x1="&R0_RR;" y1="108" x2="&R0_OR;" y2="108"/><line x1="&R0_RR;" y1="105" x2="&R0_RR;" y2="111"/><line x1="&R0_OR;" y1="105" x2="&R0_OR;" y2="111"/><text x="&R0_OR;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_OUT_DN;</text></g>
+    <g opacity="&R0_GOC;"><line x1="&R0_RC;" y1="108" x2="&R0_OC;" y2="108"/><line x1="&R0_RC;" y1="105" x2="&R0_RC;" y2="111"/><line x1="&R0_OC;" y1="105" x2="&R0_OC;" y2="111"/><text x="&R0_OC;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_OUT_DN;</text></g>
+    <g opacity="&R0_GOD;"><line x1="&R0_RD;" y1="108" x2="&R0_OD;" y2="108"/><line x1="&R0_RD;" y1="105" x2="&R0_RD;" y2="111"/><line x1="&R0_OD;" y1="105" x2="&R0_OD;" y2="111"/><text x="&R0_OD;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_OUT_DN;</text></g>
+    <g opacity="&R0_GOE;"><line x1="&R0_RE;" y1="108" x2="&R0_OE;" y2="108"/><line x1="&R0_RE;" y1="105" x2="&R0_RE;" y2="111"/><line x1="&R0_OE;" y1="105" x2="&R0_OE;" y2="111"/><text x="&R0_OE;" y="102" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_OUT_DN;</text></g>
   </g>
   <g fill="&IFX_COLOR_DT_COMPL;" stroke="&IFX_COLOR_DT_COMPL;" stroke-width="2">
-    <g opacity="&R0_GCDT;"><line x1="70" y1="158" x2="&R0_CDTW;" y2="158"/><line x1="70" y1="155" x2="70" y2="161"/><line x1="&R0_CDTW;" y1="155" x2="&R0_CDTW;" y2="161"/><text x="&R0_CDTW;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT_N</text></g>
-    <g opacity="&R0_GCA;"><line x1="&R0_RA;" y1="158" x2="&R0_CA;" y2="158"/><line x1="&R0_RA;" y1="155" x2="&R0_RA;" y2="161"/><line x1="&R0_CA;" y1="155" x2="&R0_CA;" y2="161"/><text x="&R0_CA;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT_N</text></g>
-    <g opacity="&R0_GCB;"><line x1="&R0_RB;" y1="158" x2="&R0_CB;" y2="158"/><line x1="&R0_RB;" y1="155" x2="&R0_RB;" y2="161"/><line x1="&R0_CB;" y1="155" x2="&R0_CB;" y2="161"/><text x="&R0_CB;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT_N</text></g>
-    <g opacity="&R0_GCR;"><line x1="&R0_RR;" y1="158" x2="&R0_CR;" y2="158"/><line x1="&R0_RR;" y1="155" x2="&R0_RR;" y2="161"/><line x1="&R0_CR;" y1="155" x2="&R0_CR;" y2="161"/><text x="&R0_CR;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT_N</text></g>
-    <g opacity="&R0_GCC;"><line x1="&R0_RC;" y1="158" x2="&R0_CC;" y2="158"/><line x1="&R0_RC;" y1="155" x2="&R0_RC;" y2="161"/><line x1="&R0_CC;" y1="155" x2="&R0_CC;" y2="161"/><text x="&R0_CC;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT_N</text></g>
-    <g opacity="&R0_GCD;"><line x1="&R0_RD;" y1="158" x2="&R0_CD;" y2="158"/><line x1="&R0_RD;" y1="155" x2="&R0_RD;" y2="161"/><line x1="&R0_CD;" y1="155" x2="&R0_CD;" y2="161"/><text x="&R0_CD;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT_N</text></g>
-    <g opacity="&R0_GCE;"><line x1="&R0_RE;" y1="158" x2="&R0_CE;" y2="158"/><line x1="&R0_RE;" y1="155" x2="&R0_RE;" y2="161"/><line x1="&R0_CE;" y1="155" x2="&R0_CE;" y2="161"/><text x="&R0_CE;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">DT_N</text></g>
+    <g opacity="&R0_GCDT;"><line x1="70" y1="158" x2="&R0_CDTW;" y2="158"/><line x1="70" y1="155" x2="70" y2="161"/><line x1="&R0_CDTW;" y1="155" x2="&R0_CDTW;" y2="161"/><text x="&R0_CDTW;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_CMPL;</text></g>
+    <g opacity="&R0_GCA;"><line x1="&R0_RA;" y1="158" x2="&R0_CA;" y2="158"/><line x1="&R0_RA;" y1="155" x2="&R0_RA;" y2="161"/><line x1="&R0_CA;" y1="155" x2="&R0_CA;" y2="161"/><text x="&R0_CA;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_CMPL;</text></g>
+    <g opacity="&R0_GCB;"><line x1="&R0_RB;" y1="158" x2="&R0_CB;" y2="158"/><line x1="&R0_RB;" y1="155" x2="&R0_RB;" y2="161"/><line x1="&R0_CB;" y1="155" x2="&R0_CB;" y2="161"/><text x="&R0_CB;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_CMPL;</text></g>
+    <g opacity="&R0_GCR;"><line x1="&R0_RR;" y1="158" x2="&R0_CR;" y2="158"/><line x1="&R0_RR;" y1="155" x2="&R0_RR;" y2="161"/><line x1="&R0_CR;" y1="155" x2="&R0_CR;" y2="161"/><text x="&R0_CR;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_CMPL_DN;</text></g>
+    <g opacity="&R0_GCC;"><line x1="&R0_RC;" y1="158" x2="&R0_CC;" y2="158"/><line x1="&R0_RC;" y1="155" x2="&R0_RC;" y2="161"/><line x1="&R0_CC;" y1="155" x2="&R0_CC;" y2="161"/><text x="&R0_CC;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_CMPL_DN;</text></g>
+    <g opacity="&R0_GCD;"><line x1="&R0_RD;" y1="158" x2="&R0_CD;" y2="158"/><line x1="&R0_RD;" y1="155" x2="&R0_RD;" y2="161"/><line x1="&R0_CD;" y1="155" x2="&R0_CD;" y2="161"/><text x="&R0_CD;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_CMPL_DN;</text></g>
+    <g opacity="&R0_GCE;"><line x1="&R0_RE;" y1="158" x2="&R0_CE;" y2="158"/><line x1="&R0_RE;" y1="155" x2="&R0_RE;" y2="161"/><line x1="&R0_CE;" y1="155" x2="&R0_CE;" y2="161"/><text x="&R0_CE;" y="152" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R0_LBL_CMPL_DN;</text></g>
   </g>
 
   <!-- ============================ PERIOD 1 (bottom) ============================ -->
@@ -215,6 +226,15 @@
     <g opacity="&R1_GCD;"><line x1="&R1_RD;" y1="328" x2="&R1_CD;" y2="328"/><line x1="&R1_RD;" y1="325" x2="&R1_RD;" y2="331"/><line x1="&R1_CD;" y1="325" x2="&R1_CD;" y2="331"/><text x="&R1_CD;" y="322" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R1_LBL_CMPL;</text></g>
     <g opacity="&R1_GCE;"><line x1="&R1_RE;" y1="328" x2="&R1_CE;" y2="328"/><line x1="&R1_RE;" y1="325" x2="&R1_RE;" y2="331"/><line x1="&R1_CE;" y1="325" x2="&R1_CE;" y2="331"/><text x="&R1_CE;" y="322" font-family="Arial" font-size="8" text-anchor="middle" stroke="none">&R1_LBL_CMPL;</text></g>
   </g>
+  </g>
+
+  <!-- Validation error overlay: covers the whole diagram and states which parameter is invalid -->
+  <g opacity="&ERROR_OVERLAY_OPACITY;">
+    <rect x="0" y="0" width="800" height="400" fill="white"/>
+    <rect x="100" y="140" width="600" height="120" fill="white" stroke="red" stroke-width="2" rx="5"/>
+    <text x="400" y="180" font-family="Arial" font-size="18" font-weight="bold" fill="red" text-anchor="middle">ERROR</text>
+    <text x="400" y="208" font-family="Arial" font-size="12" fill="red" text-anchor="middle">One of the PWM Period, Compare, or Dead Time parameters is invalid</text>
+    <text x="400" y="236" font-family="Arial" font-size="14" fill="red" text-anchor="middle">&ERROR_REASON;</text>
   </g>
 
 </svg>

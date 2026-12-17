@@ -388,7 +388,7 @@ typedef struct
                                                ((driveMode) != CY_GPIO_DM_INVALID))
 #endif /* CY_GPIO_PRT_DRIVEMODE_EXT_SUPPORT, CY_IP_IOCL */
  
-#define CY_GPIO_IS_HSIOM_VALID(hsiom)          (0U == ((hsiom) & (uint32_t)~CY_GPIO_HSIOM_MASK))
+#define CY_GPIO_IS_HSIOM_VALID(hsiom)          (0U == (((uint32_t)(hsiom)) & (uint32_t)~CY_GPIO_HSIOM_MASK))
 
 #define CY_GPIO_IS_INT_EDGE_VALID(intEdge)     ((CY_GPIO_INTR_DISABLE  == (intEdge)) || \
                                                 (CY_GPIO_INTR_RISING   == (intEdge)) || \
@@ -696,8 +696,6 @@ __STATIC_INLINE uint32_t Cy_GPIO_GetHSIOM_SecPort(GPIO_PRT_Type* base);
 * \{
 */
 
-void Cy_GPIO_SetAmuxSplit(cy_en_amux_split_t switchCtrl, cy_en_gpio_amuxconnect_t amuxConnect, cy_en_gpio_amuxselect_t amuxBus);
-cy_en_gpio_amuxconnect_t Cy_GPIO_GetAmuxSplit(cy_en_amux_split_t switchCtrl, cy_en_gpio_amuxselect_t amuxBus);
 
 #if (CY_CPU_CORTEX_M4) && defined(CY_DEVICE_SECURE)
 uint32_t Cy_GPIO_Read(GPIO_PRT_Type* base, uint32_t pinNum);
@@ -1494,7 +1492,7 @@ __STATIC_INLINE void Cy_GPIO_SetDrivemode(GPIO_PRT_Type* base, uint32_t pinNum, 
         }
         else
         {
-            prtCfg = tempReg | ((value & GPIO_PRT_CFG_IN_EN0_Msk) << pinLoc);
+            prtCfg = tempReg | ((value & CY_GPIO_CFG_DM_MASK) << pinLoc);
             prtCfg3 = tempRegCfg3 | ((value & GPIO_PRT_CFG_DRIVE_MODE0_Msk) << pinLoc);
         }
     }
@@ -1731,6 +1729,22 @@ __STATIC_INLINE uint32_t Cy_GPIO_GetSlewRate(GPIO_PRT_Type* base, uint32_t pinNu
     return (GPIO_PRT_SLEW_EXT(base) >> (pinNum << CY_GPIO_CFG_SLEW_EXT_OFFSET)) & CY_GPIO_CFG_SLEW_EXT_MASK;
 #endif /* CY_IP_MXS40IOSS */
 }
+
+
+
+/*******************************************************************************
+* Function Name: Cy_GPIO_MsclpControlEnable
+****************************************************************************//**
+*
+* Enables control of the IO port analog signaling by the MSCV3LP IP block.
+*
+* \param base
+* Pointer to the pin's port register base address
+*
+* \param pinNum
+* Position of the pin bit-field within the port register. Valid range: 0...7.
+*
+*******************************************************************************/
 
 
 /*******************************************************************************
@@ -2621,7 +2635,7 @@ __STATIC_INLINE uint32_t Cy_GPIO_GetInterruptCause3(void)
 __STATIC_INLINE void Cy_GPIO_SetVddModeSel(cy_en_gpio_vdd_mode_t mode)
 {
     CY_ASSERT_L2((mode == CY_GPIO_VDD_3_3V) || (mode == CY_GPIO_VDD_1_8V));
-    GPIO_VDD_MODE_SEL = ((mode == CY_GPIO_VDD_3_3V) ? CY_GPIO_VDD_3_3V : CY_GPIO_VDD_1_8V);
+    GPIO_VDD_MODE_SEL = (uint32_t)((mode == CY_GPIO_VDD_3_3V) ? CY_GPIO_VDD_3_3V : CY_GPIO_VDD_1_8V);
 }
 #endif  /* CY_IP_MXS22IOSS */
 

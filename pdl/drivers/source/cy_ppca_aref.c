@@ -97,8 +97,7 @@ static void Cy_PPCA_AREF_ApplyTrims(void)
 
 
     /* Copy AREF trimming values from SFLASH */
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 11.3','Intentional typecast to cy_stc_ppca_trims_t.');
-    const cy_stc_ppca_trims_t * infraTrims = (cy_stc_ppca_trims_t*)SFLASH_SAR_INFRA_TRIM_TABLE;
+    const cy_stc_ppca_trims_t * infraTrims = (cy_stc_ppca_trims_t*)(void volatile *)SFLASH_SAR_INFRA_TRIM_TABLE;
 
     if (CY_PPCA_TRIMS_ENTRIES_NUM == infraTrims->num_entries)
     {

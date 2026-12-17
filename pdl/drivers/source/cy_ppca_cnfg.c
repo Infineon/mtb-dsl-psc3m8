@@ -1,6 +1,6 @@
 /***************************************************************************//**
 * \file cy_ppca_cnfg.c
-* \version 1.0
+* \version 1.10
 *
 * \brief
 * Provides API implementation of the PPCA CNFG driver.
@@ -41,15 +41,23 @@ void Cy_PPCA_CNFG_Init(PPCA_CNFG_Type *base, cy_stc_ppca_cnfg_config_t const *co
     CY_ASSERT_L1(CY_IS_PARAM_VALID(base));
     CY_ASSERT_L1(CY_IS_PARAM_VALID(config));
 
-    PPCA_CNFG_CTRL(base) |= _BOOL2FLD(PPCA_CNFG_CTRL_PPCA_EN_DEEPSLEEPRSTN, config->dpslpRetentionEnable) |
-                                 _BOOL2FLD(PPCA_CNFG_CTRL_PPCA_CLK_SH_DWN_EN, config->clkShutDown) |
-                                 _BOOL2FLD(PPCA_CNFG_CTRL_REMAP_MEM, config->remapEnable) |
-                                 _BOOL2FLD(PPCA_CNFG_CTRL_CPU0_HRESP_ERROR_ENABLE, config->cpu0HRESPError) |
-                                 _BOOL2FLD(PPCA_CNFG_CTRL_CPU1_HRESP_ERROR_ENABLE, config->cpu1HRESPError);
+    uint32_t ctrl = _BOOL2FLD(PPCA_CNFG_CTRL_PPCA_EN_DEEPSLEEPRSTN, config->dpslpRetentionEnable) |
+                    _BOOL2FLD(PPCA_CNFG_CTRL_PPCA_CLK_SH_DWN_EN, config->clkShutDown);
 
+#if (CY_PPCA_CNFG_CPU_PRESENT != 0u)
+    ctrl |= _BOOL2FLD(PPCA_CNFG_CTRL_REMAP_MEM, config->remapEnable) |
+            _BOOL2FLD(PPCA_CNFG_CTRL_CPU0_HRESP_ERROR_ENABLE, config->cpu0HRESPError) |
+            _BOOL2FLD(PPCA_CNFG_CTRL_CPU1_HRESP_ERROR_ENABLE, config->cpu1HRESPError);
+#endif /* (CY_PPCA_CNFG_CPU_PRESENT != 0u) */
+
+    PPCA_CNFG_CTRL(base) |= ctrl;
+
+#if (CY_PPCA_CNFG_CPU_PRESENT != 0u)
     PPCA_CNFG_CNFG_CPU_CTRL((PPCA_CNFG_CNFG_Type*) &base->CNFG) |= _BOOL2FLD(PPCA_CNFG_CNFG_CPU_CTRL_CPU0_ENABLE, config->cpu0Enable) |
                                                                              _BOOL2FLD(PPCA_CNFG_CNFG_CPU_CTRL_CPU1_ENABLE, config->cpu1Enable);
+#endif /* (CY_PPCA_CNFG_CPU_PRESENT != 0u) */
 
+#if (CY_PPCA_CNFG_CPU1_PRESENT != 0u)
     PPCA_CNFG_CNFG_CNFG0((PPCA_CNFG_CNFG_Type*) &base->CNFG) |= _BOOL2FLD(PPCA_CNFG_CNFG_CNFG0_PWM_SS0, config->ctrl_cnfg->pwmSS0) |
                                                                           _BOOL2FLD(PPCA_CNFG_CNFG_CNFG0_PWM_SS1, config->ctrl_cnfg->pwmSS1) |
                                                                           _BOOL2FLD(PPCA_CNFG_CNFG_CNFG0_PWM_SS2, config->ctrl_cnfg->pwmSS2) |
@@ -70,11 +78,14 @@ void Cy_PPCA_CNFG_Init(PPCA_CNFG_Type *base, cy_stc_ppca_cnfg_config_t const *co
     PPCA_CNFG_CNFG_CNFG1((PPCA_CNFG_CNFG_Type*) &base->CNFG) = config->puty1ResAlloc;
     
     PPCA_CNFG_CNFG_CNFG2((PPCA_CNFG_CNFG_Type*) &base->CNFG) = config->puty2ResAlloc;
-    
-    PPCA_CNFG_CNFG_PPCAOUT_SEL((PPCA_CNFG_CNFG_Type*) &base->CNFG) = _VAL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_PPCAOUT_SEL_SRC, (uint32_t) config->ppcaout_cnfg->outputSelSrc) |
-                                                                               _BOOL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_PPCAOUT_SEL_EN, config->ppcaout_cnfg->enableOutputSel);
+#endif /* (CY_PPCA_CNFG_CPU1_PRESENT != 0u) */
 
+    Cy_PPCA_CNFG_PPCA_Output_Selector((PPCA_CNFG_CNFG_Type*) &base->CNFG, config->ppcaout_cnfg);
 
+#if (CY_PPCA_CNFG_IP_V1_1 != 0u)
+    Cy_PPCA_CNFG_SetOutputConfig((PPCA_CNFG_CNFG_Type*) &base->CNFG, config->outputConfig);
+    Cy_PPCA_CNFG_SetMidHlEnConfig((PPCA_CNFG_CNFG_Type*) &base->CNFG, config->midHighEn, config->midLowEn);
+#endif /* (CY_PPCA_CNFG_IP_V1_1 != 0u) */
 }
 
 

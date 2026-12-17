@@ -1,5 +1,12 @@
 var NAVTREEINDEX144 =
 {
+"group__group__rtc__enums.html#ga8a13335e41ba03b8cf81190e7d95b81a":[2,1,17,1,5],
+"group__group__rtc__enums.html#ga9407090183e711814a46eb100b82d14b":[2,1,17,1,6],
+"group__group__rtc__enums.html#gaa98ef67a70e8f64649634baee4498d56":[2,1,17,1,1],
+"group__group__rtc__enums.html#gad3785b5ad8bf1b0d49cc5f639176db5f":[2,1,17,1,2],
+"group__group__rtc__enums.html#gga27d0d203e4fec44e87b25fdaedb8a534a10415631d556b940945a90590fb389e2":[2,1,17,1,9,0],
+"group__group__rtc__enums.html#gga27d0d203e4fec44e87b25fdaedb8a534aa1bbed19a0673b7f1aa5e74a17bf31e1":[2,1,17,1,9,1],
+"group__group__rtc__enums.html#gga3401259c29686278c4311b75ebc70f55a3b2075ca7dfffd8926032ce886a76cf5":[2,1,17,1,10,2],
 "group__group__rtc__enums.html#gga3401259c29686278c4311b75ebc70f55ad45a5219aeb8db13d8ca5366a130f814":[2,1,17,1,10,0],
 "group__group__rtc__enums.html#gga3401259c29686278c4311b75ebc70f55ae8b4a199de5ac3d5fb75ad2bae69109f":[2,1,17,1,10,1],
 "group__group__rtc__enums.html#gga40c0bfe67e6abf9f8807c8653de6a11ba50cf5c1787d23a8773f57809be235724":[2,1,17,1,3,1],
@@ -242,12 +249,5 @@ var NAVTREEINDEX144 =
 "group__group__scb__ezi2c__macros__get__activity.html#ga6a16c711c82365de7cff305a3675f355":[2,1,18,1,3,0,3],
 "group__group__scb__ezi2c__macros__get__activity.html#ga748ebd94817f62e09cf408412c54915b":[2,1,18,1,3,0,4],
 "group__group__scb__ezi2c__slave__functions.html":[2,1,18,1,2,2],
-"group__group__scb__ezi2c__slave__functions.html#ga2435d7a2b8e0d069e6ae1f2686e64be8":[2,1,18,1,2,2,1],
-"group__group__scb__ezi2c__slave__functions.html#ga37de7020a41bff6ee0ad54af0a8be36e":[2,1,18,1,2,2,0],
-"group__group__scb__ezi2c__slave__functions.html#ga5e811e428ecb264dddb284066d6ff956":[2,1,18,1,2,2,3],
-"group__group__scb__ezi2c__slave__functions.html#ga77a4873a00dcf4ee8930d39995c8e14f":[2,1,18,1,2,2,5],
-"group__group__scb__ezi2c__slave__functions.html#ga77bdf70c7df688fdc3dc388f3b3dbf2a":[2,1,18,1,2,2,4],
-"group__group__scb__ezi2c__slave__functions.html#ga8cd24e8c6c0bb996f6266443e1353f39":[2,1,18,1,2,2,2],
-"group__group__scb__i2c.html":[2,1,18,3],
-"group__group__scb__i2c__data__structures.html":[2,1,18,3,0]
+"group__group__scb__ezi2c__slave__functions.html#ga2435d7a2b8e0d069e6ae1f2686e64be8":[2,1,18,1,2,2,1]
 };

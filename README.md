@@ -18,4 +18,4 @@ Use the following links for more information, as needed:
 * [Infineon GitHub](https://github.com/infineon)
 * [ModusToolbox™](https://www.infineon.com/design-resources/development-tools/sdk/modustoolbox-software)
 
-© 2026, Cypress Semiconductor Corporation (an Infineon company) or an affiliate of Cypress Semiconductor Corporation.
+© 2026, Infineon Technologies AG, or an affiliate of Infineon Technologies AG.

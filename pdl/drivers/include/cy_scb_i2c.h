@@ -417,6 +417,17 @@ typedef enum
 } cy_en_scb_i2c_command_t;
 /** \} group_scb_i2c_enums */
 
+/**
+* Enables \ref cy_stc_scb_i2c_master_xfer_config_t::continueXfer and the append
+* path in \ref Cy_SCB_I2C_MasterWrite and \ref Cy_SCB_I2C_MasterRead.
+* Disabled by default so the transfer structure keeps its original layout.
+* To enable, define it to 1 for both the application and the PDL build,
+* for example DEFINES += CY_SCB_I2C_CONTINUE_XFER_ENABLE=1.
+*/
+#if !defined (CY_SCB_I2C_CONTINUE_XFER_ENABLE)
+#define CY_SCB_I2C_CONTINUE_XFER_ENABLE    (0U)
+#endif /* !defined (CY_SCB_I2C_CONTINUE_XFER_ENABLE) */
+
 
 /*******************************************************************************
 *                              Type Definitions
@@ -689,6 +700,37 @@ typedef struct cy_stc_scb_i2c_master_xfer_config
     * transfer ends.
     */
     bool     xferPending;
+
+#if ((CY_SCB_I2C_CONTINUE_XFER_ENABLE) || defined (CY_DOXYGEN))
+    /**
+    * When true, append this buffer to the transaction already in progress
+    * without emitting a repeated START or re-sending the slave address.
+    * Only valid when the bus is held from a previous call with
+    * \ref cy_stc_scb_i2c_master_xfer_config_t::xferPending set to true;
+    * ignored when the bus is idle.
+    *
+    * \note
+    * The two flags xferPending and continueXfer are independent:
+    * - xferPending controls the \b end of this call
+    *   (true = keep the bus held; false = emit STOP).
+    * - continueXfer controls the \b start of this call
+    *   (true = append, no START or address; false = emit START/RESTART + address).
+    *
+    * To send a run of N buffers as one addressed transaction:
+    * 1. First buffer:   xferPending = true,  continueXfer = false
+    *    (opens the session).
+    * 2. Middle buffers (0 or more): xferPending = true, continueXfer = true
+    *    (append and keep holding the bus).
+    * 3. Last buffer:    xferPending = false, continueXfer = true
+    *    (append and STOP).
+    *
+    * The same pattern works for \ref Cy_SCB_I2C_MasterRead when every
+    * buffer in the run is a read.
+    *
+    * Available only when \ref CY_SCB_I2C_CONTINUE_XFER_ENABLE is 1.
+    */
+    bool     continueXfer;
+#endif /* ((CY_SCB_I2C_CONTINUE_XFER_ENABLE) || defined (CY_DOXYGEN)) */
 } cy_stc_scb_i2c_master_xfer_config_t;
 /** \} group_scb_i2c_data_structures */
 

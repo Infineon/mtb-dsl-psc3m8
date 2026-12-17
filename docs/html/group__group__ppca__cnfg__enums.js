@@ -26,6 +26,16 @@ var group__group__ppca__cnfg__enums =
       [ "CY_AHB_MEM_SPACE_ACCESS_ENABLED", "group__group__ppca__cnfg__enums.html#ggac2508c3875ddf640db84df0965695833a9d43363a2c01b7e0018b1a84cb069d8b", null ],
       [ "CY_AHB_MEM_SPACED_ACCESS_DISABLED", "group__group__ppca__cnfg__enums.html#ggac2508c3875ddf640db84df0965695833a93b4f26f29f49cdec70720374ebbcd68", null ]
     ] ],
+    [ "cy_en_ppca_cnfg_phase_rail_t", "group__group__ppca__cnfg__enums.html#gade723aa310ae20a611524bafe4677b80", [
+      [ "CY_PPCA_CNFG_PHASE_VRAIL1", "group__group__ppca__cnfg__enums.html#ggade723aa310ae20a611524bafe4677b80a292fe32377ea84036b234f1afdc728ae", null ],
+      [ "CY_PPCA_CNFG_PHASE_VRAIL2", "group__group__ppca__cnfg__enums.html#ggade723aa310ae20a611524bafe4677b80a2c77bcdf9502446cfd956326e117d77a", null ]
+    ] ],
+    [ "cy_en_ppca_cnfg_mask_length_t", "group__group__ppca__cnfg__enums.html#ga7be864e84460fa41cd067259c643b47f", [
+      [ "CY_PPCA_CNFG_MASK_LENGTH_1_CYCLE", "group__group__ppca__cnfg__enums.html#gga7be864e84460fa41cd067259c643b47faf54330610211dd220b4b812250472911", null ],
+      [ "CY_PPCA_CNFG_MASK_LENGTH_2_CYCLES", "group__group__ppca__cnfg__enums.html#gga7be864e84460fa41cd067259c643b47fab792b2960404b1738221705f22b3c040", null ],
+      [ "CY_PPCA_CNFG_MASK_LENGTH_3_CYCLES", "group__group__ppca__cnfg__enums.html#gga7be864e84460fa41cd067259c643b47fa8bf0dc5a1a1ffd28b11b23b63945fa61", null ],
+      [ "CY_PPCA_CNFG_MASK_LENGTH_4_CYCLES", "group__group__ppca__cnfg__enums.html#gga7be864e84460fa41cd067259c643b47fa91d4799a63aaaee996136f1642eb42e7", null ]
+    ] ],
     [ "cy_en_ppca_cnfg_interrupts_t", "group__group__ppca__cnfg__enums.html#gaa8cb3791b3303551463fb495ecb091f5", [
       [ "CY_IRQ_RDY_FOR_DEEPSLEEP", "group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5ac93f67d5295824b1bed4c44ae33599d5", null ],
       [ "CY_IRQ_PPCA_CPU0_CTI_0", "group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5ba6f0562ba3c6b1dfa48b22284db8b6", null ],

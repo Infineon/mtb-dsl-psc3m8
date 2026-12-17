@@ -7,6 +7,25 @@
 * addresses, versions, and parameters.
 *
 ********************************************************************************/
+/*
+* \copyright
+* Copyright 2016-2026 Cypress Semiconductor Corporation (an Infineon company) or
+* an affiliate of Cypress Semiconductor Corporation
+*
+* SPDX-License-Identifier: Apache-2.0
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*     http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
 #ifndef CY_DEVICE_H_
 #define CY_DEVICE_H_
 
@@ -1172,6 +1191,40 @@ typedef enum
 #if defined CY_IP_MXS40PPSS
 #define CY_PPCA_SRAM_PPU_ON_MODE                 PPU_V1_MODE_ON
 #define CY_PPCA_SRAM_PPU_OFF_MODE                PPU_V1_MODE_OFF
+
+/* PPCA CNFG driver gate macros (IP version, sub-block presence and selector counts).
+ * Consumed by cy_ppca_cnfg.h / cy_ppca_cnfg.c. An undefined presence parameter
+ * means that the sub-block is present. */
+#if (defined(CY_IP_MXS40PPSS_VERSION_MINOR) && (CY_IP_MXS40PPSS_VERSION_MINOR >= 1u))
+#define CY_PPCA_CNFG_IP_V1_1                     (1u)
+#else
+#define CY_PPCA_CNFG_IP_V1_1                     (0u)
+#endif
+
+#if !defined(PPCA_CPU_ARE_PRESENT) || (PPCA_CPU_ARE_PRESENT != 0u)
+#define CY_PPCA_CNFG_CPU_PRESENT                 (1u)
+#else
+#define CY_PPCA_CNFG_CPU_PRESENT                 (0u)
+#endif
+
+#if (CY_PPCA_CNFG_CPU_PRESENT != 0u) && (!defined(PPCA_CPU1_IS_PRESENT) || (PPCA_CPU1_IS_PRESENT != 0u))
+#define CY_PPCA_CNFG_CPU1_PRESENT                (1u)
+#else
+#define CY_PPCA_CNFG_CPU1_PRESENT                (0u)
+#endif
+
+#if !defined(PPCA_PPCA_CNFG_ADC_MIRROR_IS_PRESENT) || (PPCA_PPCA_CNFG_ADC_MIRROR_IS_PRESENT != 0u)
+#define CY_PPCA_CNFG_ADC_MIRROR_PRESENT          (1u)
+#else
+#define CY_PPCA_CNFG_ADC_MIRROR_PRESENT          (0u)
+#endif
+
+#define CY_PPCA_CNFG_PPCAIN_SEL_NR               (16u)
+#if (CY_PPCA_CNFG_IP_V1_1 != 0u)
+#define CY_PPCA_CNFG_TR_PPCAIN_SEL_NR            (20u)
+#else
+#define CY_PPCA_CNFG_TR_PPCAIN_SEL_NR            (16u)
+#endif
 #endif
 
 /* PPU configurations for DEEPSLEEP-RAM */
@@ -1502,9 +1555,9 @@ typedef enum
 *                PERI-GROUP
 *******************************************************************************/
 #if defined (CY_DEVICE_PSC3) || defined (CY_DEVICE_PSC3_P8)
-#define CY_PERI_GROUP_NR                        6
+#define CY_PERI_GROUP_NR                        6U
 #else
-#define CY_PERI_GROUP_NR                        4
+#define CY_PERI_GROUP_NR                        4U
 #define CY_PERI_BLESS_GROUP_NR                  3
 #endif /* CY_DEVICE_PSC3 || CY_DEVICE_PSC3_P8 */
 
@@ -2176,7 +2229,12 @@ we need to define this for version 2 only. */
 #if defined(CY_DEVICE_PSC3_P8)
 #define TCPWM_GRP_DITHERING_REQUIRED     0U
 #define TCPWM_GRP_DITHERING_PRESENT(grp) 0U
+/* PPCA_TCPWM1 is not instantiated on reduced PSC3M7/PSC3P7 MPNs; PPCA_TCPWM2/3 have no HRPWM. */
+#if defined(PPCA_TCPWM1)
 #define TCPWM_GRP_HRPWM_PRESENT(base, grp) (((((base) == ((TCPWM_Type*)PPCA_TCPWM0)) || ((base) == ((TCPWM_Type*)PPCA_TCPWM1))) && (((grp) == 0UL) || ((grp) == 1UL))) ? 1U : 0U)
+#else
+#define TCPWM_GRP_HRPWM_PRESENT(base, grp) ((((base) == ((TCPWM_Type*)PPCA_TCPWM0)) && (((grp) == 0UL) || ((grp) == 1UL))) ? 1U : 0U)
+#endif /* defined(PPCA_TCPWM1) */
 
 #else
 #define TCPWM_GRP_DITHERING_REQUIRED     1U
@@ -2746,9 +2804,9 @@ we need to define this for version 2 only. */
 *                PPC
 *******************************************************************************/
 
-#define PPC_IS_VALID(ipInst, regionID) ((((ipInst) == PPC) && ((regionID) <= (uint32_t)PROT_END))? true : false)
+#define PPC_IS_VALID(ipInst, regionID) ((((ipInst) == PPC) && ((uint32_t)(regionID) <= (uint32_t)PROT_END))? true : false)
 
-#define PPC_REGION_GET_ACTUAL(ipInst, regionID)         (((ipInst) == PPC) ? (regionID) : (0))
+#define PPC_REGION_GET_ACTUAL(ipInst, regionID)         (((ipInst) == PPC) ? (uint32_t)(regionID) : (0U))
 
 /*******************************************************************************
 *                MS_CTL

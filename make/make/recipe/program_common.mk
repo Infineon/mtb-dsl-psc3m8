@@ -217,6 +217,9 @@ endif
 # Tells mtb-programmer to look for a J-Link probe. KitProg3 devices are excluded
 # from the search when this option is given.
 _MTB_RECIPE__ADVANCED_PROGRAM_JLINK_OPT=$(if $(filter JLink,$(_MTB_RECIPE__PROGRAM_INTERFACE_SUBDIR)),--jlink)
+# Use VERBOSE=1 to keep mtb-programmer console output visible.
+_MTB_RECIPE__ADVANCED_PROGRAM_SILENT_OUTPUT=$(if $(filter true 1,$(VERBOSE)),,> /dev/null 2>&1)
+# advanced_program ignores SIGHUP: IDE tasks close their pty on exit, which kills the GUI on macOS/Linux.
 
 advanced_program:
 ifeq (,$(_MTB_RECIPE__ADVANCED_PROGRAM_INTERFACES))
@@ -232,12 +235,14 @@ endif
 ifeq ($(LIBNAME),)
 	$(MTB__NOISE)echo;\
 	echo "Programming target device with mtb-programmer...";\
+	trap '' HUP;\
 	"$(CY_TOOL_mtb-programmer_EXE_ABS)" \
 		$(_MTB_RECIPE__ADVANCED_PROGRAM_JLINK_OPT) \
 		--serial "$(MTB_PROBE_SERIAL)" \
 		--hexfile "$(call mtb__path_normalize,$(_MTB_RECIPE__ADVANCED_PROGRAM_HEX_FILE))" \
 		--mpn $(_MTB_RECIPE__ADVANCED_PROGRAM_MPN) \
 		$(_MTB_RECIPE__ADVANCED_PROGRAM_EXTRA_ARGS) \
+		$(_MTB_RECIPE__ADVANCED_PROGRAM_SILENT_OUTPUT) \
 		$(MTB__JOB_BACKGROUND)
 else
 	$(MTB__NOISE)echo "Library application detected. Skip programming... ";\

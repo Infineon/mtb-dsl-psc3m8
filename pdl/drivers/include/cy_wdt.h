@@ -270,7 +270,7 @@ extern "C" {
 
 #if defined (CY_IP_MXS40SSRSS) || defined (CY_IP_MXS22SRSS)
 /** The WDT maximum match value */
-#define WDT_MAX_MATCH_VALUE                      ((0xFFFFFFFFuL) >> (32 - SRSS_NUM_WDT_A_BITS))
+#define WDT_MAX_MATCH_VALUE                      ((0xFFFFFFFFuL) >> (32U - SRSS_NUM_WDT_A_BITS))
 /* Internal macro to validate match value */
 #define CY_WDT_IS_IGNORE_BITS_ABOVE_VALID(bitPos)     ((bitPos) < SRSS_NUM_WDT_A_BITS)
 
@@ -309,10 +309,11 @@ extern "C" {
 #define CY_WDT_IS_CLK_SRC_VALID(src)         (((src) == CY_WDT_CLK_SOURCE_ILO)  || \
                                               ((src) == CY_WDT_CLK_SOURCE_PILO) || \
                                               ((src) == CY_WDT_CLK_SOURCE_WCO))
-/** WDT driver retry macros. WDT busy bet is set for three clock cycles
- *  (~92us) after writing to WDT_CNT.COUNTER or after writing to
- *  WDT_INTR_SET (set) or WDT_INTR (clear).*/
-#define CY_WDT_ACCESS_BUSY_RETRY_COUNT    (92u)
+/** WDT driver retry macros. WDT busy bit can remain set for up to five
+ *  CLK_WDT cycles (~153us) after writing to WDT_CNT.COUNTER or after writing
+ *  to WDT_INTR_SET (set) or WDT_INTR (clear). The retry budget (count x
+ *  CY_WDT_BUSY_RETRY_DELAY_US) is sized to cover this worst case plus margin.*/
+#define CY_WDT_ACCESS_BUSY_RETRY_COUNT    (160u)
 
 /** WDT driver retry delay value */
 #define CY_WDT_BUSY_RETRY_DELAY_US         (1u)     /* 1 usec */
@@ -473,12 +474,12 @@ __STATIC_INLINE cy_en_wdt_status_t Cy_WDTx_WaitForNotBusy_Common(WDT_STRUCT_Type
 {
     cy_en_wdt_status_t status         = CY_WDT_TIMEOUT;
     uint32_t           wdtAccessRetry = CY_WDT_ACCESS_BUSY_RETRY_COUNT;
-    while ((_FLD2BOOL(WDT_MAIN_WDT_STATUS_BUSY, SRSS_WDT_STATUS(base)) == true) && (wdtAccessRetry != 0))
+    while ((_FLD2BOOL(WDT_MAIN_WDT_STATUS_BUSY, SRSS_WDT_STATUS(base)) == true) && (wdtAccessRetry != 0U))
     {
         wdtAccessRetry--;
         Cy_SysLib_DelayUs(CY_WDT_BUSY_RETRY_DELAY_US);
     }
-    if(wdtAccessRetry != 0)
+    if(wdtAccessRetry != 0U)
     {
         status = CY_WDT_SUCCESS;
     }
@@ -570,8 +571,8 @@ __STATIC_INLINE cy_en_wdt_status_t Cy_WDTx_SetClkSource_Common(WDT_STRUCT_Type *
 
 __STATIC_INLINE cy_en_wdt_clk_sources_t Cy_WDTx_GetClkSource_Common(WDT_STRUCT_Type *base)
 {
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to cy_en_wdt_clk_sources_t enum.');
-    return ((cy_en_wdt_clk_sources_t) _FLD2VAL(WDT_MAIN_WDT_CTL_WDT_CLK_SEL, SRSS_WDT_CTL(base)));
+    uint32_t regValue = _FLD2VAL(WDT_MAIN_WDT_CTL_WDT_CLK_SEL, SRSS_WDT_CTL(base));
+    return (cy_en_wdt_clk_sources_t)regValue;
 }
 
 __STATIC_INLINE uint32_t Cy_WDTx_GetMatchBits_Common(WDT_STRUCT_Type *base)
@@ -1069,8 +1070,8 @@ __STATIC_INLINE cy_en_wdt_clk_sources_t Cy_WDT_GetClkSource(void)
 #if defined (CY_IP_MXS22SRSS) && (CY_IP_MXS22SRSS_VERSION == 2) && defined(SRSS_NUM_WDT_A) && (SRSS_NUM_WDT_A == 1)
     return Cy_WDTx_GetClkSource_Common(WDT_DEFAULT);
 #else
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 10.8','Intentional typecast to cy_en_wdt_clk_sources_t enum.');
-    return ((cy_en_wdt_clk_sources_t) _FLD2VAL(SRSS_WDT_CTL_WDT_CLK_SEL, SRSS_WDT_CTL));
+    uint32_t regValue = _FLD2VAL(SRSS_WDT_CTL_WDT_CLK_SEL, SRSS_WDT_CTL);
+    return (cy_en_wdt_clk_sources_t)regValue;
 #endif
 }
 

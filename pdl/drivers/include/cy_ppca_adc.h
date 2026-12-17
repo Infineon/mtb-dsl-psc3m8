@@ -613,7 +613,7 @@ __STATIC_INLINE void Cy_PPCA_ADC_Set_Calib_Gain_mode(ATOPSS_ADC_TYPE *base, bool
 __STATIC_INLINE uint8_t Cy_PPCA_ADC_Get_Gain_Setting(ATOPSS_ADC_TYPE *base)
 {
     CY_ASSERT_L1(NULL != base);
-    return (uint8_t)_FLD2VAL(PPCA_ATOPSS_ADC_GRP_SLICE_AFE_AFE_CNFG_AFE_GAIN_SET, PPCA_ATOP_AFE_CNFG(base));
+    return (uint8_t)_FLD2VAL(PPCA_ATOPSS_ADC_GRP_SLICE_AFE_AFE_CNFG_AFE_GAIN_SET, PPCA_ATOP_AFE_CNFG((void*)base));
 }
 
 /******************************************************************************
@@ -705,8 +705,7 @@ __STATIC_INLINE bool Cy_PPCA_ADC_Is_Test_Mode_Enabled(ATOPSS_ADC_TYPE *base)
 __STATIC_INLINE void Cy_PPCA_ADC_Write_Test_data(ATOPSS_ADC_TYPE *base, uint32_t test_data)
 {
     CY_ASSERT_L1(NULL != base);
-    CY_MISRA_DEVIATE_LINE('MISRA C-2012 Rule 11.3','Intentional pointer type conversion to access DATA_TEST_OFFSET');
-    CY_SET_REG32(((uint8_t *)base + PPCA_ATOP_ADC_DATA_TEST_OFFSET), test_data);
+    CY_SET_REG32((void*)((uint8_t *)(void *)base + PPCA_ATOP_ADC_DATA_TEST_OFFSET), test_data);
 }
 
 /******************************************************************************

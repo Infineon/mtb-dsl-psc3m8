@@ -468,7 +468,7 @@
     <ParamString id="pclkDst" name="PCLK Destination" group="Internal" default="`${(hasVisibleOption(&quot;clock[0]&quot;)) ? pclkSCBClockString : pclkSCBClockSCBENString }`" visible="false" editable="false" desc="Generates PCLK connection define." />
 
     <!-- Signal path params — expose connected resource paths to consumer personalities -->
-    <ParamString id="rxPin"             name="RX Pin"       group="Internal" default="`${getBlockFromSignal(&quot;rx[0]&quot;)}`"  visible="false" editable="false" desc="UART RX pin resource path" />
+    <ParamString id="rxPin"             name="RX Pin"       group="Internal" default="`${getBlockFromSignal(&quot;uart_rx[0]&quot;)}`"  visible="false" editable="false" desc="UART RX pin resource path" />
     <ParamString id="uartInstNameParam" name="Instance Name" group="Internal" default="`${INST_NAME}`" visible="false" editable="false" desc="" />
   </Parameters>
 

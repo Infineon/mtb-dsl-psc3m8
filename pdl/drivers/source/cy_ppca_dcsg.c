@@ -115,10 +115,7 @@ static void Cy_PPCA_DCSG_Set_Trims(ATOPSS_DCSG_TYPE *base, uint8_t group, uint32
     {
         case 0:
         {
-            CY_MISRA_DEVIATE_BLOCK_START('MISRA C-2012 Rule 11.3', 1, \
-'Intentional pointer type conversion to access TEST_OFFSET registers')
             CY_SET_REG32(((uint32_t)base + (uint32_t)PPCA_ATOP_DCSG_TEST_OFFSET), SFLASH_GRP0_DCSG_TEST_VREF_TRIM(offset));
-            CY_MISRA_BLOCK_END('MISRA C-2012 Rule 11.3')
             PPCA_ATOP_DCSG_DIFF_CALOFFSET(base)  = SFLASH_GRP0_DCSG_DIFF_CALOFFSET(offset);
             PPCA_ATOP_DCSG_SE_CALOFFSET(base)    = SFLASH_GRP0_DCSG_SE_CALOFFSET(offset);
             PPCA_ATOP_DCSG_DIFF_CALGAIN_1(base)  = SFLASH_GRP0_DCSG_DIFF_CALGAIN_1(offset);
@@ -128,10 +125,7 @@ static void Cy_PPCA_DCSG_Set_Trims(ATOPSS_DCSG_TYPE *base, uint8_t group, uint32
         break;
         case 1:
         {
-            CY_MISRA_DEVIATE_BLOCK_START('MISRA C-2012 Rule 11.3', 1, \
-'Intentional pointer type conversion to access TEST_OFFSET registers')
             CY_SET_REG32(((uint32_t)base + (uint32_t)PPCA_ATOP_DCSG_TEST_OFFSET), SFLASH_GRP1_DCSG_TEST_VREF_TRIM(offset));
-            CY_MISRA_BLOCK_END('MISRA C-2012 Rule 11.3')
             PPCA_ATOP_DCSG_DIFF_CALOFFSET(base)  = SFLASH_GRP1_DCSG_DIFF_CALOFFSET(offset);
             PPCA_ATOP_DCSG_SE_CALOFFSET(base)    = SFLASH_GRP1_DCSG_SE_CALOFFSET(offset);
             PPCA_ATOP_DCSG_DIFF_CALGAIN_1(base)  = SFLASH_GRP1_DCSG_DIFF_CALGAIN_1(offset);

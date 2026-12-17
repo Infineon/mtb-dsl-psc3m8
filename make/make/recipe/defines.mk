@@ -61,7 +61,9 @@ _MTB_RECIPE__ECLIPSE_NEWLINE:=&\#13;&\#10;
 #
 # Define the default device mode
 #
-VCORE_ATTRS?=
+ifeq ($(MTB_RECIPE__CORE_NAME),CM33_0)
+VCORE_ATTRS?=SECURE
+endif
 
 # Device has internal memory only
 ifneq ($(filter SECURE,$(VCORE_ATTRS)),)

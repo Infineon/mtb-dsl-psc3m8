@@ -126,12 +126,12 @@ Interrupt Sources</h1>
 <h1><a class="anchor" id="group_ppca_cnfg_interrupt_usage"></a>
 Interrupt Usage</h1>
 <p>Each interrupt source has its own S2IRQ register block with INTR, INTR_SET, INTR_MASK, and INTR_MASKED registers. The driver provides the following APIs for managing these interrupts:</p><ul>
-<li><a class="el" href="group__group__ppca__cnfg__functions.html#gab02322beb93d5202c9cde06191cd4db4">Cy_PPCA_CNFG_GetInterruptStatus</a> - Read the raw interrupt status</li>
-<li><a class="el" href="group__group__ppca__cnfg__functions.html#ga1b28dd41cdb124e90fae45169f229c7d">Cy_PPCA_CNFG_ClearInterrupt</a> - Clear a pending interrupt</li>
-<li><a class="el" href="group__group__ppca__cnfg__functions.html#ga4cf9e7cf881d2159170ac1ec7d0f1651">Cy_PPCA_CNFG_SetInterrupt</a> - Set an interrupt (software trigger)</li>
-<li><a class="el" href="group__group__ppca__cnfg__functions.html#gac712e6ca8a51ea73c16b168105229657">Cy_PPCA_CNFG_GetInterruptMask</a> - Read the interrupt mask</li>
-<li><a class="el" href="group__group__ppca__cnfg__functions.html#gaaa208dae98e9007bedec4094068b1af3">Cy_PPCA_CNFG_SetInterruptMask</a> - Enable the interrupt mask</li>
-<li><a class="el" href="group__group__ppca__cnfg__functions.html#gaf1cbf8cc41c8d3d8f949eddf86dfa851">Cy_PPCA_CNFG_GetInterruptStatusMasked</a> - Read the masked interrupt status</li>
+<li>Cy_PPCA_CNFG_GetInterruptStatus - Read the raw interrupt status</li>
+<li>Cy_PPCA_CNFG_ClearInterrupt - Clear a pending interrupt</li>
+<li>Cy_PPCA_CNFG_SetInterrupt - Set an interrupt (software trigger)</li>
+<li>Cy_PPCA_CNFG_GetInterruptMask - Read the interrupt mask</li>
+<li>Cy_PPCA_CNFG_SetInterruptMask - Enable the interrupt mask</li>
+<li>Cy_PPCA_CNFG_GetInterruptStatusMasked - Read the masked interrupt status</li>
 </ul>
 <p>All APIs take a pointer to the first S2IRQ register block (PPCA_CNFG_S2IRQ0) as the base parameter, and a <a class="el" href="group__group__ppca__cnfg__enums.html#gaa8cb3791b3303551463fb495ecb091f5">cy_en_ppca_cnfg_interrupts_t</a> enum value as the index to select the specific interrupt source.</p>
 <h2><a class="anchor" id="group_ppca_cnfg_interrupt_code_example"></a>
@@ -144,13 +144,13 @@ Code Example</h2>
 <div class="line"><span class="keywordtype">void</span> PPCA_CPU0_FP_ISR(<span class="keywordtype">void</span>)</div>
 <div class="line">{</div>
 <div class="line">    <span class="comment">// Check if CPU0 FP interrupt is pending</span></div>
-<div class="line">    <span class="keywordflow">if</span> (<a class="code hl_function" href="group__group__ppca__cnfg__functions.html#gaf1cbf8cc41c8d3d8f949eddf86dfa851">Cy_PPCA_CNFG_GetInterruptStatusMasked</a>(PPCA_CNFG_S2IRQ0, <a class="code hl_enumvalue" href="group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28">CY_IRQ_PPCA_CPU0_FP</a>) != 0U)</div>
+<div class="line">    <span class="keywordflow">if</span> (Cy_PPCA_CNFG_GetInterruptStatusMasked(PPCA_CNFG_S2IRQ0, <a class="code hl_enumvalue" href="group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28">CY_IRQ_PPCA_CPU0_FP</a>) != 0U)</div>
 <div class="line">    {</div>
 <div class="line">        <span class="comment">// Handle the floating-point exception from PPCA CPU0</span></div>
 <div class="line">        <span class="comment">// ...</span></div>
 <div class="line"> </div>
 <div class="line">        <span class="comment">// Clear the interrupt</span></div>
-<div class="line">        <a class="code hl_function" href="group__group__ppca__cnfg__functions.html#ga1b28dd41cdb124e90fae45169f229c7d">Cy_PPCA_CNFG_ClearInterrupt</a>(PPCA_CNFG_S2IRQ0, <a class="code hl_enumvalue" href="group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28">CY_IRQ_PPCA_CPU0_FP</a>);</div>
+<div class="line">        Cy_PPCA_CNFG_ClearInterrupt(PPCA_CNFG_S2IRQ0, <a class="code hl_enumvalue" href="group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28">CY_IRQ_PPCA_CPU0_FP</a>);</div>
 <div class="line">    }</div>
 <div class="line">}</div>
 <div class="line"> </div>
@@ -168,16 +168,13 @@ Code Example</h2>
 <div class="line">    NVIC_EnableIRQ(ppca_cpu0_fp_irq_cfg.<a class="code hl_variable" href="group__group__sysint__data__structures.html#a6da08d81da65a7f93d3e4c46a4b8d950">intrSrc</a>);</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// Enable the S2IRQ interrupt mask for CPU0 FP</span></div>
-<div class="line">    <a class="code hl_function" href="group__group__ppca__cnfg__functions.html#gaaa208dae98e9007bedec4094068b1af3">Cy_PPCA_CNFG_SetInterruptMask</a>(PPCA_CNFG_S2IRQ0, <a class="code hl_enumvalue" href="group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28">CY_IRQ_PPCA_CPU0_FP</a>);</div>
+<div class="line">    Cy_PPCA_CNFG_SetInterruptMask(PPCA_CNFG_S2IRQ0, <a class="code hl_enumvalue" href="group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28">CY_IRQ_PPCA_CPU0_FP</a>);</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// Similarly, other interrupt sources can be configured:</span></div>
 <div class="line">    <span class="comment">// Cy_PPCA_CNFG_SetInterruptMask(PPCA_CNFG_S2IRQ0, CY_IRQ_PPCA_CPU0_CTI_0);</span></div>
 <div class="line">    <span class="comment">// Cy_PPCA_CNFG_SetInterruptMask(PPCA_CNFG_S2IRQ0, CY_IRQ_RDY_FOR_DEEPSLEEP);</span></div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__group__ppca__cnfg__enums_html_ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28"><div class="ttname"><a href="group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28">CY_IRQ_PPCA_CPU0_FP</a></div><div class="ttdeci">@ CY_IRQ_PPCA_CPU0_FP</div><div class="ttdoc">PPCA CPU0 Floating Point exception.</div><div class="ttdef"><b>Definition:</b> cy_ppca_cnfg.h:323</div></div>
-<div class="ttc" id="agroup__group__ppca__cnfg__functions_html_ga1b28dd41cdb124e90fae45169f229c7d"><div class="ttname"><a href="group__group__ppca__cnfg__functions.html#ga1b28dd41cdb124e90fae45169f229c7d">Cy_PPCA_CNFG_ClearInterrupt</a></div><div class="ttdeci">__STATIC_INLINE void Cy_PPCA_CNFG_ClearInterrupt(PPCA_CNFG_S2IRQ_Type *base, cy_en_ppca_cnfg_interrupts_t index)</div><div class="ttdoc">Clears the interrupt source in the interrupt cause register.</div><div class="ttdef"><b>Definition:</b> cy_ppca_cnfg.h:953</div></div>
-<div class="ttc" id="agroup__group__ppca__cnfg__functions_html_gaaa208dae98e9007bedec4094068b1af3"><div class="ttname"><a href="group__group__ppca__cnfg__functions.html#gaaa208dae98e9007bedec4094068b1af3">Cy_PPCA_CNFG_SetInterruptMask</a></div><div class="ttdeci">__STATIC_INLINE void Cy_PPCA_CNFG_SetInterruptMask(PPCA_CNFG_S2IRQ_Type *base, cy_en_ppca_cnfg_interrupts_t index)</div><div class="ttdoc">Writes interrupt mask register.</div><div class="ttdef"><b>Definition:</b> cy_ppca_cnfg.h:1016</div></div>
-<div class="ttc" id="agroup__group__ppca__cnfg__functions_html_gaf1cbf8cc41c8d3d8f949eddf86dfa851"><div class="ttname"><a href="group__group__ppca__cnfg__functions.html#gaf1cbf8cc41c8d3d8f949eddf86dfa851">Cy_PPCA_CNFG_GetInterruptStatusMasked</a></div><div class="ttdeci">__STATIC_INLINE uint32_t Cy_PPCA_CNFG_GetInterruptStatusMasked(PPCA_CNFG_S2IRQ_Type *base, cy_en_ppca_cnfg_interrupts_t index)</div><div class="ttdoc">Returns the interrupt masked register.</div><div class="ttdef"><b>Definition:</b> cy_ppca_cnfg.h:1043</div></div>
+<div class="ttc" id="agroup__group__ppca__cnfg__enums_html_ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28"><div class="ttname"><a href="group__group__ppca__cnfg__enums.html#ggaa8cb3791b3303551463fb495ecb091f5a5a005db0cdc26d2eaec1a8c8f7192e28">CY_IRQ_PPCA_CPU0_FP</a></div><div class="ttdeci">@ CY_IRQ_PPCA_CPU0_FP</div><div class="ttdoc">PPCA CPU0 Floating Point exception.</div><div class="ttdef"><b>Definition:</b> cy_ppca_cnfg.h:399</div></div>
 <div class="ttc" id="agroup__group__sysint__data__structures_html_a6da08d81da65a7f93d3e4c46a4b8d950"><div class="ttname"><a href="group__group__sysint__data__structures.html#a6da08d81da65a7f93d3e4c46a4b8d950">cy_stc_sysint_t::intrSrc</a></div><div class="ttdeci">IRQn_Type intrSrc</div><div class="ttdoc">Interrupt source.</div><div class="ttdef"><b>Definition:</b> cy_sysint.h:224</div></div>
 <div class="ttc" id="agroup__group__sysint__data__structures_html_structcy__stc__sysint__t"><div class="ttname"><a href="group__group__sysint__data__structures.html#structcy__stc__sysint__t">cy_stc_sysint_t</a></div><div class="ttdoc">Initialization configuration structure for a single interrupt channel.</div><div class="ttdef"><b>Definition:</b> cy_sysint.h:222</div></div>
 <div class="ttc" id="agroup__group__sysint__functions_html_gab2ff6820a898e9af3f780000054eea5d"><div class="ttname"><a href="group__group__sysint__functions.html#gab2ff6820a898e9af3f780000054eea5d">Cy_SysInt_Init</a></div><div class="ttdeci">cy_en_sysint_status_t Cy_SysInt_Init(const cy_stc_sysint_t *config, cy_israddress userIsr)</div><div class="ttdoc">Initializes the referenced interrupt by setting the priority and the interrupt vector.</div><div class="ttdef"><b>Definition:</b> cy_sysint_v2.c:82</div></div>
@@ -186,6 +183,12 @@ Changelog</h1>
 <table class="doxtable">
 <tr>
 <th>Version</th><th>Changes</th><th>Reason for Change </th></tr>
+<tr>
+<td rowspan="3">1.10 </td><td>PPCA IP v1.1: added the PWM mask, phase rail, PWM swap and mask length fields to <a class="el" href="group__group__ppca__cnfg__structures.html#structcy__stc__ppca__cnfg__ppcaout__output__selector__t">cy_stc_ppca_cnfg_ppcaout_output_selector_t</a>, the PPCAOUT_CNFG and MID_HL_EN_CNFG settings to <a class="el" href="group__group__ppca__cnfg__structures.html#structcy__stc__ppca__cnfg__config__t">cy_stc_ppca_cnfg_config_t</a>, and the new APIs <a class="el" href="group__group__ppca__cnfg__functions.html#ga37b59c771675dc48e1c5feae2ec25a53">Cy_PPCA_CNFG_SetOutputConfig</a>, <a class="el" href="group__group__ppca__cnfg__functions.html#gaf440be5d3d8a7ac34e080c28da7b6bcc">Cy_PPCA_CNFG_GetOutputConfig</a>, <a class="el" href="group__group__ppca__cnfg__functions.html#ga48b7bf272e7cceed84110cb854e47a66">Cy_PPCA_CNFG_SetMidHlEnConfig</a> and <a class="el" href="group__group__ppca__cnfg__functions.html#gaba61f0819d6aa0c7b7a84e68519d8058">Cy_PPCA_CNFG_GetMidHlEnConfig</a>. </td><td>New device support.  </td></tr>
+<tr>
+<td>The CPU clock/reset, peripheral and PUT allocation, SCRATCH1, ADC mirror and S2IRQ interrupt APIs are available only on devices that have the PPCA CPUs (and the ADC mirror). <a class="el" href="group__group__ppca__cnfg__functions.html#ga0d8736bd7f487d202f5cf5a4b914d3c0">Cy_PPCA_CNFG_Init</a> ignores the corresponding <a class="el" href="group__group__ppca__cnfg__structures.html#structcy__stc__ppca__cnfg__config__t">cy_stc_ppca_cnfg_config_t</a> members on other devices. </td><td>PPCA IP v1.1 devices without PPCA CPUs.  </td></tr>
+<tr>
+<td>Added the index check to <a class="el" href="group__group__ppca__cnfg__functions.html#gaf2496e39a6d0c1dc880b198cb5c45129">Cy_PPCA_CNFG_PPCA_Input_Selector</a> and <a class="el" href="group__group__ppca__cnfg__functions.html#gafcc5b4e1d274c09583c4b395d24726b9">Cy_PPCA_CNFG_PPCA_Trigger_Input_Selector</a> and corrected the number of selectors in their documentation. </td><td>Documentation update and robustness.  </td></tr>
 <tr>
 <td>1.0 </td><td>Initial version </td><td></td></tr>
 </table>

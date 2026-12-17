@@ -558,6 +558,9 @@
 <!-- Overall diagram height. 573 when the timing rows are drawn, cropped to 450 (just below the line_compl_out
      row) when the timings are disabled so their reserved vertical space is not left blank. -->
 <!ENTITY SVG_H "573" >
+<!-- Validation error overlay: opacity 0 hides it; ERROR_REASON holds the failing-parameter message -->
+<!ENTITY ERROR_OVERLAY_OPACITY "0" >
+<!ENTITY ERROR_REASON "Configuration error" >
 <!-- Whole-graph Timings row defaults (48 segments) -->
 <!-- Dead-time lead-in gap (T0) defaults: hidden, zero width at x=80, until DT delays the selected output's start. -->
 <!ENTITY CU_TG_GAP_SHOW "0" >
@@ -2134,6 +2137,15 @@
       <line x1="&CU_TC_RX47;" y1="518" x2="&CU_TC_RX47;" y2="528" stroke="#7A1FA2" stroke-width="1" />
       <text x="&CU_TC_MID47;" y="&CU_TC_TY47;" font-family="Arial" font-size="10" fill="#7A1FA2" text-anchor="middle">T&CU_TC_IDX47;</text>
     </g>
+  </g>
+
+  <!-- Validation error overlay: covers the whole diagram and states which parameter is invalid -->
+  <g opacity="&ERROR_OVERLAY_OPACITY;">
+    <rect x="0" y="0" width="900" height="&SVG_H;" fill="white"/>
+    <rect x="150" y="140" width="600" height="120" fill="white" stroke="red" stroke-width="2" rx="5"/>
+    <text x="450" y="180" font-family="Arial" font-size="18" font-weight="bold" fill="red" text-anchor="middle">ERROR</text>
+    <text x="450" y="208" font-family="Arial" font-size="12" fill="red" text-anchor="middle">One of the PWM Period, Compare, or Dead Time parameters is invalid</text>
+    <text x="450" y="236" font-family="Arial" font-size="14" fill="red" text-anchor="middle">&ERROR_REASON;</text>
   </g>
 
 </svg>

@@ -1,6 +1,6 @@
 /***************************************************************************//**
 * \file cy_ppca_cnfg.h
-* \version 1.0
+* \version 1.10
 *
 * Provides the API declarations of the PPCA CNFG driver.
 *
@@ -69,6 +69,11 @@
 *******************************************************************************
 * <table class="doxtable">
 *   <tr><th>Version</th><th>Changes</th><th>Reason for Change</th></tr>
+*   <tr>
+*     <td>1.10</td>
+*     <td>CNFG: added support for PPCA IP v1.1. See \ref group_ppca_cnfg_changelog.</td>
+*     <td>New device support.</td>
+*   </tr>
 *   <tr>
 *     <td rowspan="1">1.0</td>
 *     <td>Initial version.</td>
@@ -177,6 +182,29 @@
 *    <table class="doxtable">
 *     <tr><th>Version</th><th>Changes</th><th>Reason for Change</th></tr>
 *     <tr>
+*       <td rowspan="3">1.10</td>
+*       <td>PPCA IP v1.1: added the PWM mask, phase rail, PWM swap and mask length
+*           fields to \ref cy_stc_ppca_cnfg_ppcaout_output_selector_t, the
+*           PPCAOUT_CNFG and MID_HL_EN_CNFG settings to \ref cy_stc_ppca_cnfg_config_t,
+*           and the new APIs \ref Cy_PPCA_CNFG_SetOutputConfig,
+*           \ref Cy_PPCA_CNFG_GetOutputConfig, \ref Cy_PPCA_CNFG_SetMidHlEnConfig
+*           and \ref Cy_PPCA_CNFG_GetMidHlEnConfig.</td>
+*       <td>New device support.</td>
+*     </tr>
+*     <tr>
+*       <td>The CPU clock/reset, peripheral and PUT allocation, SCRATCH1, ADC mirror
+*           and S2IRQ interrupt APIs are available only on devices that have the
+*           PPCA CPUs (and the ADC mirror). \ref Cy_PPCA_CNFG_Init ignores the
+*           corresponding \ref cy_stc_ppca_cnfg_config_t members on other devices.</td>
+*       <td>PPCA IP v1.1 devices without PPCA CPUs.</td>
+*     </tr>
+*     <tr>
+*       <td>Added the index check to \ref Cy_PPCA_CNFG_PPCA_Input_Selector and
+*           \ref Cy_PPCA_CNFG_PPCA_Trigger_Input_Selector and corrected the number
+*           of selectors in their documentation.</td>
+*       <td>Documentation update and robustness.</td>
+*     </tr>
+*     <tr>
 *       <td>1.0</td>
 *       <td>Initial version</td>
 *       <td></td>
@@ -220,7 +248,7 @@ extern "C" {
 #define CY_PPCA_CNFG_DRV_VERSION_MAJOR       1U
 
 /** The driver minor version */
-#define CY_PPCA_CNFG_DRV_VERSION_MINOR       0U
+#define CY_PPCA_CNFG_DRV_VERSION_MINOR       10U
 
 /** The PPCA CNFG driver ID */
 #define CY_PPCA_CNFG_ID               CY_PDL_DRV_ID(CY_PDL_RSLT_MODULE_PPCA_CNFG)
@@ -228,6 +256,32 @@ extern "C" {
 /** \cond INTERNAL */
 
 #define CY_IS_PARAM_VALID(base)       (NULL != base)
+
+/* The CY_PPCA_CNFG_* gate macros (IP version, sub-block presence and selector
+ * counts) are defined in cy_device.h. Provide the IP v1.1 view for documentation
+ * builds, and require a real device header otherwise. */
+#if defined(CY_DOXYGEN)
+#define CY_PPCA_CNFG_IP_V1_1                (1u)
+#define CY_PPCA_CNFG_CPU_PRESENT           (1u)
+#define CY_PPCA_CNFG_CPU1_PRESENT          (1u)
+#define CY_PPCA_CNFG_ADC_MIRROR_PRESENT    (1u)
+#define CY_PPCA_CNFG_PPCAIN_SEL_NR         (16u)
+#define CY_PPCA_CNFG_TR_PPCAIN_SEL_NR      (20u)
+#endif
+
+#if !defined(CY_PPCA_CNFG_IP_V1_1)
+#error "cy_device.h must define the CY_PPCA_CNFG_* gate macros for this PPCA device."
+#endif
+
+#if (CY_PPCA_CNFG_IP_V1_1 != 0u)
+#define CY_PPCA_CNFG_IS_PHASE_RAIL_VALID(rail)     ((CY_PPCA_CNFG_PHASE_VRAIL1 == (rail)) || \
+                                                    (CY_PPCA_CNFG_PHASE_VRAIL2 == (rail)))
+
+#define CY_PPCA_CNFG_IS_MASK_LENGTH_VALID(len)     ((CY_PPCA_CNFG_MASK_LENGTH_1_CYCLE  == (len)) || \
+                                                    (CY_PPCA_CNFG_MASK_LENGTH_2_CYCLES == (len)) || \
+                                                    (CY_PPCA_CNFG_MASK_LENGTH_3_CYCLES == (len)) || \
+                                                    (CY_PPCA_CNFG_MASK_LENGTH_4_CYCLES == (len)))
+#endif /* (CY_PPCA_CNFG_IP_V1_1 != 0u) */
 
 /** \endcond */
 
@@ -293,6 +347,28 @@ typedef enum
     CY_AHB_MEM_SPACE_ACCESS_ENABLED   = 0U,   /**< AHB memory space access is enabled */
     CY_AHB_MEM_SPACED_ACCESS_DISABLED = 1U,   /**< AHB memory space access is disabled */
 }cy_en_ppca_cnfg_ahb_mem_access_t;
+
+#if (CY_PPCA_CNFG_IP_V1_1 != 0u) || defined(CY_DOXYGEN)
+/** Voltage rail of a PPCA output phase group.
+* \note Available on PPCA IP v1.1 and later.
+*/
+typedef enum
+{
+    CY_PPCA_CNFG_PHASE_VRAIL1 = 0U, /**< The phase group is assigned to VRAIL1 */
+    CY_PPCA_CNFG_PHASE_VRAIL2 = 1U, /**< The phase group is assigned to VRAIL2 */
+} cy_en_ppca_cnfg_phase_rail_t;
+
+/** Length of the MID_HL_EN mask.
+* \note Available on PPCA IP v1.1 and later.
+*/
+typedef enum
+{
+    CY_PPCA_CNFG_MASK_LENGTH_1_CYCLE  = 0U, /**< 1 clock cycle */
+    CY_PPCA_CNFG_MASK_LENGTH_2_CYCLES = 1U, /**< 2 clock cycles */
+    CY_PPCA_CNFG_MASK_LENGTH_3_CYCLES = 2U, /**< 3 clock cycles */
+    CY_PPCA_CNFG_MASK_LENGTH_4_CYCLES = 4U, /**< 4 clock cycles */
+} cy_en_ppca_cnfg_mask_length_t;
+#endif /* (CY_PPCA_CNFG_IP_V1_1 != 0u) || defined(CY_DOXYGEN) */
 
 /** PPCA CNFG Interrupts Index
 *
@@ -388,6 +464,22 @@ typedef struct cy_stc_ppca_cnfg_ppcaout_output_selector
 {
     cy_en_ppca_cnfg_output_sel_src_t outputSelSrc; /**< PPCA Output Selector Source */
     bool enableOutputSel;                          /**< Enable PPCA Output Selector */
+#if (CY_PPCA_CNFG_IP_V1_1 != 0u) || defined(CY_DOXYGEN)
+    bool enMaskPwmLower;                           /**< Enable the PWM mask for phases 7..0.
+                                                        \note Available on PPCA IP v1.1 and later. */
+    bool enMaskPwmMiddle;                          /**< Enable the PWM mask for phases 11..8.
+                                                        \note Available on PPCA IP v1.1 and later. */
+    bool enMaskPwmUpper;                           /**< Enable the PWM mask for phases 15..12.
+                                                        \note Available on PPCA IP v1.1 and later. */
+    cy_en_ppca_cnfg_phase_rail_t middlePhaseRail;  /**< Voltage rail of phases 11..8.
+                                                        \note Available on PPCA IP v1.1 and later. */
+    cy_en_ppca_cnfg_phase_rail_t upperPhaseRail;   /**< Voltage rail of phases 15..12.
+                                                        \note Available on PPCA IP v1.1 and later. */
+    bool swapPwm;                                  /**< Swap PWM_1_4 with PWM_5_8.
+                                                        \note Available on PPCA IP v1.1 and later. */
+    cy_en_ppca_cnfg_mask_length_t maskLength;      /**< Length of the MID_HL_EN mask.
+                                                        \note Available on PPCA IP v1.1 and later. */
+#endif /* (CY_PPCA_CNFG_IP_V1_1 != 0u) || defined(CY_DOXYGEN) */
 }cy_stc_ppca_cnfg_ppcaout_output_selector_t;
 
 
@@ -399,7 +491,12 @@ typedef struct cy_stc_ppca_cnfg_ppcaout_input_selector
 }cy_stc_ppca_cnfg_ppcaout_input_selector_t;
 
 
-/** PPCA CNFG Configuration */
+/** PPCA CNFG Configuration
+*
+* \note On devices without the PPCA CPUs, \ref Cy_PPCA_CNFG_Init ignores
+* cpu0HRESPError, cpu1HRESPError, cpu0Enable, cpu1Enable, remapEnable,
+* ctrl_cnfg, puty1ResAlloc and puty2ResAlloc.
+*/
 typedef struct cy_stc_ppca_cnfg_config
 {
     bool dpslpRetentionEnable;                                     /**< Enable/Disable the reset PPCA retained logic */
@@ -413,6 +510,14 @@ typedef struct cy_stc_ppca_cnfg_config
     uint32_t puty1ResAlloc;                                        /**< PPCA EPU PUTY1 CPU Allocation */
     uint32_t puty2ResAlloc;                                        /**< PPCA EPU PUTY2 CPU Allocation */
     const cy_stc_ppca_cnfg_ppcaout_output_selector_t *ppcaout_cnfg;      /**< PPCA_OUT Configuration */
+#if (CY_PPCA_CNFG_IP_V1_1 != 0u) || defined(CY_DOXYGEN)
+    uint16_t outputConfig;                                         /**< PPCAOUT_CNFG value. See \ref Cy_PPCA_CNFG_SetOutputConfig.
+                                                                        \note Available on PPCA IP v1.1 and later. */
+    uint16_t midHighEn;                                            /**< MID_H_EN propagation mask. See \ref Cy_PPCA_CNFG_SetMidHlEnConfig.
+                                                                        \note Available on PPCA IP v1.1 and later. */
+    uint16_t midLowEn;                                             /**< MID_L_EN propagation mask. See \ref Cy_PPCA_CNFG_SetMidHlEnConfig.
+                                                                        \note Available on PPCA IP v1.1 and later. */
+#endif /* (CY_PPCA_CNFG_IP_V1_1 != 0u) || defined(CY_DOXYGEN) */
 }cy_stc_ppca_cnfg_config_t;
 
 
@@ -445,6 +550,9 @@ typedef struct cy_stc_ppca_cnfg_trace_atop
 * Initializes the PPCA by enabling the PPCA peripherals, allocating the
 * peripherals to CPU0/1, and other configurations of the block including 
 * PPCA clock shut down, CPU0/1 clock enablement, HRESP error enablement, etc.,.
+*
+* On PPCA IP v1.1 and later, it also configures the output selector masks,
+* PPCAOUT_CNFG and MID_HL_EN_CNFG.
 *
 * \param *base
 * The PPCA CNFG registers structure pointer.
@@ -527,7 +635,7 @@ __STATIC_INLINE bool Cy_PPCA_Get_Fault_Status(PPCA_CNFG_Type *base)
     return (bool)_FLD2VAL(PPCA_CNFG_CTRL_FAULT_STATUS, PPCA_CNFG_CTRL(base));
 }
 
-
+#if (CY_PPCA_CNFG_CPU1_PRESENT != 0u)
 /*******************************************************************************
 * Function Name: Cy_PPCA_AllocatePUT1Resources
 ****************************************************************************//**
@@ -572,8 +680,9 @@ __STATIC_INLINE void Cy_PPCA_AllocatePUT2Resources(PPCA_CNFG_CNFG_Type *base, ui
 {
     PPCA_CNFG_CNFG_CNFG2(base) = (uint32_t) put2ResAlloc;
 }
+#endif /* (CY_PPCA_CNFG_CPU1_PRESENT != 0u) */
 
-
+#if (CY_PPCA_CNFG_CPU_PRESENT != 0u)
 /*******************************************************************************
 * Function Name: Cy_PPCA_CNFG_CPU0_Clock_Enable
 ****************************************************************************//**
@@ -678,6 +787,7 @@ __STATIC_INLINE void Cy_PPCA_CNFG_CPU1_Reset(PPCA_CNFG_CNFG_Type *base, cy_en_pp
     {
         PPCA_CNFG_CNFG_RST_CTRL(base) |= PPCA_CNFG_CNFG_RST_CTRL_CPU1_RST_Msk;
     }}
+#endif /* (CY_PPCA_CNFG_CPU_PRESENT != 0u) */
 
 
 /*******************************************************************************
@@ -708,7 +818,9 @@ __STATIC_INLINE void Cy_PPCA_CNFG_TRACE_ATOP_Configuration(PPCA_CNFG_CNFG_Type *
 ****************************************************************************//**
 *
 * Initializes the Output Selector module which includes enabling the module
-* and configuring the PPCA output selector source.
+* and configuring the PPCA output selector source. On PPCA IP v1.1 and later,
+* it also configures the PWM masks, the phase rails, the PWM swap and the
+* MID_HL_EN mask length.
 *
 * \param *base
 * The PPCA CNFG's CNFG registers structure pointer.
@@ -720,9 +832,123 @@ __STATIC_INLINE void Cy_PPCA_CNFG_TRACE_ATOP_Configuration(PPCA_CNFG_CNFG_Type *
 *******************************************************************************/
 __STATIC_INLINE void Cy_PPCA_CNFG_PPCA_Output_Selector(PPCA_CNFG_CNFG_Type *base, cy_stc_ppca_cnfg_ppcaout_output_selector_t const *config)
 {
-    PPCA_CNFG_CNFG_PPCAOUT_SEL(base) = _VAL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_PPCAOUT_SEL_SRC, (uint32_t) config->outputSelSrc) |
-                                            _BOOL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_PPCAOUT_SEL_EN, config->enableOutputSel);
+    uint32_t regVal = _VAL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_PPCAOUT_SEL_SRC, (uint32_t) config->outputSelSrc) |
+                      _BOOL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_PPCAOUT_SEL_EN, config->enableOutputSel);
+
+#if (CY_PPCA_CNFG_IP_V1_1 != 0u)
+    CY_ASSERT_L3(CY_PPCA_CNFG_IS_PHASE_RAIL_VALID(config->middlePhaseRail));
+    CY_ASSERT_L3(CY_PPCA_CNFG_IS_PHASE_RAIL_VALID(config->upperPhaseRail));
+    CY_ASSERT_L3(CY_PPCA_CNFG_IS_MASK_LENGTH_VALID(config->maskLength));
+
+    regVal |= _BOOL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_EN_MASK_PWM_LOWER, config->enMaskPwmLower) |
+              _BOOL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_EN_MASK_PWM_MIDDLE, config->enMaskPwmMiddle) |
+              _BOOL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_EN_MASK_PWM_UPPER, config->enMaskPwmUpper) |
+              _VAL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_CNFG_MIDDLE_PH, (uint32_t) config->middlePhaseRail) |
+              _VAL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_CNFG_UPPER_PH, (uint32_t) config->upperPhaseRail) |
+              _BOOL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_SWAP_PWM, config->swapPwm) |
+              _VAL2FLD(PPCA_CNFG_CNFG_PPCAOUT_SEL_MASK_LENGHT, (uint32_t) config->maskLength);
+#endif /* (CY_PPCA_CNFG_IP_V1_1 != 0u) */
+
+    PPCA_CNFG_CNFG_PPCAOUT_SEL(base) = regVal;
 }
+
+#if (CY_PPCA_CNFG_IP_V1_1 != 0u) || defined(CY_DOXYGEN)
+/*******************************************************************************
+* Function Name: Cy_PPCA_CNFG_SetOutputConfig
+****************************************************************************//**
+*
+* Writes the PPCA Output Configuration register (PPCAOUT_CNFG).
+*
+* \param *base
+* The PPCA CNFG's CNFG registers structure pointer.
+*
+* \param outputConfig
+* One bit per PPCA output i (0..15):
+* * Bit value 0: output i drives LINE_OUT[i/2] for even i, or
+*   LINE_COMPL_OUT[(i-1)/2] for odd i.
+* * Bit value 1: output i drives LINE_OUT[i].
+*
+* \note Available on PPCA IP v1.1 and later.
+*
+*******************************************************************************/
+__STATIC_INLINE void Cy_PPCA_CNFG_SetOutputConfig(PPCA_CNFG_CNFG_Type *base, uint16_t outputConfig)
+{
+    base->PPCAOUT_CNFG = (uint32_t) outputConfig;
+}
+
+
+/*******************************************************************************
+* Function Name: Cy_PPCA_CNFG_GetOutputConfig
+****************************************************************************//**
+*
+* Reads the PPCA Output Configuration register (PPCAOUT_CNFG).
+*
+* \param *base
+* The PPCA CNFG's CNFG registers structure pointer.
+*
+* \return
+* The output configuration. See \ref Cy_PPCA_CNFG_SetOutputConfig.
+*
+* \note Available on PPCA IP v1.1 and later.
+*
+*******************************************************************************/
+__STATIC_INLINE uint16_t Cy_PPCA_CNFG_GetOutputConfig(PPCA_CNFG_CNFG_Type const *base)
+{
+    return (uint16_t) base->PPCAOUT_CNFG;
+}
+
+
+/*******************************************************************************
+* Function Name: Cy_PPCA_CNFG_SetMidHlEnConfig
+****************************************************************************//**
+*
+* Writes the MID_HL_EN Output Configuration register (MID_HL_EN_CNFG).
+*
+* \param *base
+* The PPCA CNFG's CNFG registers structure pointer.
+*
+* \param midHighEn
+* Bit i enables the propagation of PPCAIO_MID_H_EN[i].
+*
+* \param midLowEn
+* Bit i enables the propagation of PPCAIO_MID_L_EN[i].
+*
+* \note Available on PPCA IP v1.1 and later.
+*
+*******************************************************************************/
+__STATIC_INLINE void Cy_PPCA_CNFG_SetMidHlEnConfig(PPCA_CNFG_CNFG_Type *base, uint16_t midHighEn, uint16_t midLowEn)
+{
+    base->MID_HL_EN_CNFG = _VAL2FLD(PPCA_CNFG_CNFG_MID_HL_EN_CNFG_CNFG_MID_H_EN, (uint32_t) midHighEn) |
+                           _VAL2FLD(PPCA_CNFG_CNFG_MID_HL_EN_CNFG_CNFG_MID_L_EN, (uint32_t) midLowEn);
+}
+
+
+/*******************************************************************************
+* Function Name: Cy_PPCA_CNFG_GetMidHlEnConfig
+****************************************************************************//**
+*
+* Reads the MID_HL_EN Output Configuration register (MID_HL_EN_CNFG).
+*
+* \param *base
+* The PPCA CNFG's CNFG registers structure pointer.
+*
+* \param *midHighEn
+* Returns the MID_H_EN propagation mask.
+*
+* \param *midLowEn
+* Returns the MID_L_EN propagation mask.
+*
+* \note Available on PPCA IP v1.1 and later.
+*
+*******************************************************************************/
+__STATIC_INLINE void Cy_PPCA_CNFG_GetMidHlEnConfig(PPCA_CNFG_CNFG_Type const *base, uint16_t *midHighEn, uint16_t *midLowEn)
+{
+    uint32_t regVal = base->MID_HL_EN_CNFG;
+
+    *midHighEn = (uint16_t) _FLD2VAL(PPCA_CNFG_CNFG_MID_HL_EN_CNFG_CNFG_MID_H_EN, regVal);
+    *midLowEn  = (uint16_t) _FLD2VAL(PPCA_CNFG_CNFG_MID_HL_EN_CNFG_CNFG_MID_L_EN, regVal);
+}
+#endif /* (CY_PPCA_CNFG_IP_V1_1 != 0u) || defined(CY_DOXYGEN) */
 
 
 /*******************************************************************************
@@ -740,11 +966,13 @@ __STATIC_INLINE void Cy_PPCA_CNFG_PPCA_Output_Selector(PPCA_CNFG_CNFG_Type *base
 * See \ref cy_stc_ppca_cnfg_ppcaout_input_selector_t.
 *
 * \param idx
-* The index to one of the 32 PPCA Input Selector.
+* The index to one of the 16 PPCA Input Selectors.
 *
 *******************************************************************************/
 __STATIC_INLINE void Cy_PPCA_CNFG_PPCA_Input_Selector(PPCA_CNFG_CNFG_Type *base, cy_stc_ppca_cnfg_ppcaout_input_selector_t const *config, uint8_t idx)
 {
+    CY_ASSERT_L2((uint32_t) idx < CY_PPCA_CNFG_PPCAIN_SEL_NR);
+
     PPCA_CNFG_CNFG_PPCAIN_SEL(base, idx) = _VAL2FLD(PPCA_CNFG_CNFG_PPCAIN_SEL_PPCAIN_SEL_SRC, (uint32_t) config->inputSelSrc) |
                                                 _BOOL2FLD(PPCA_CNFG_CNFG_PPCAIN_SEL_DS_SYNCSTAGE_PPCAIN_SEL, config->disSynchronizerStage);
 
@@ -766,11 +994,14 @@ __STATIC_INLINE void Cy_PPCA_CNFG_PPCA_Input_Selector(PPCA_CNFG_CNFG_Type *base,
 * See \ref cy_stc_ppca_cnfg_ppcaout_input_selector_t.
 *
 * \param idx
-* The index to one of the 32 PPCA Input Selector.
+* The index to one of the PPCA Trigger Input Selectors: 16 on PPCA IP v1.0,
+* 20 on PPCA IP v1.1.
 *
 *******************************************************************************/
 __STATIC_INLINE void Cy_PPCA_CNFG_PPCA_Trigger_Input_Selector(PPCA_CNFG_CNFG_Type *base, cy_stc_ppca_cnfg_ppcaout_input_selector_t const *config, uint8_t idx)
 {
+    CY_ASSERT_L2((uint32_t) idx < CY_PPCA_CNFG_TR_PPCAIN_SEL_NR);
+
     PPCA_CNFG_CNFG_TR_PPCAIN_SEL(base, idx) = _VAL2FLD(PPCA_CNFG_CNFG_TR_PPCAIN_SEL_TR_PPCAIN_SEL_SRC, (uint32_t) config->inputSelSrc) |
                                                    _BOOL2FLD(PPCA_CNFG_CNFG_TR_PPCAIN_SEL_DS_SYNCSTAGE_TR_PPCAIN_SEL, config->disSynchronizerStage);
 
@@ -855,7 +1086,7 @@ __STATIC_INLINE void Cy_PPCA_CNFG_WriteScratch0Reg(PPCA_CNFG_CNFG_Type *base, ui
     PPCA_CNFG_CNFG_SCRATCH0(base) = scratch0;
 }
 
-
+#if (CY_PPCA_CNFG_CPU_PRESENT != 0u)
 /*******************************************************************************
 * Function Name: Cy_PPCA_CNFG_ReadScratch1Reg
 ****************************************************************************//**
@@ -892,8 +1123,9 @@ __STATIC_INLINE void Cy_PPCA_CNFG_WriteScratch1Reg(PPCA_CNFG_CNFG_Type *base, ui
 {
     PPCA_CNFG_CNFG_SCRATCH1(base) = scratch1;
 }
+#endif /* (CY_PPCA_CNFG_CPU_PRESENT != 0u) */
 
-
+#if (CY_PPCA_CNFG_ADC_MIRROR_PRESENT != 0u)
 /*******************************************************************************
 * Function Name: Cy_PPCA_CNFG_PPCA_Read_ADC_Mirror_Data
 ****************************************************************************//**
@@ -913,8 +1145,9 @@ __STATIC_INLINE uint32_t Cy_PPCA_CNFG_PPCA_Read_ADC_Mirror_Data(PPCA_CNFG_Type *
 {
     return base->ADCM.ADC_DATA[index];
 }
+#endif /* (CY_PPCA_CNFG_ADC_MIRROR_PRESENT != 0u) */
 
-
+#if (CY_PPCA_CNFG_CPU_PRESENT != 0u)
 /******************************************************************************
 * Function Name: Cy_PPCA_CNFG_GetInterruptStatus
 ****************************************************************************//**
@@ -1044,6 +1277,7 @@ __STATIC_INLINE uint32_t Cy_PPCA_CNFG_GetInterruptStatusMasked(PPCA_CNFG_S2IRQ_T
 {
     return (PPCA_CNFG_S2IRQ_INTR_MASKED(base + (int16_t)index));
 }
+#endif /* (CY_PPCA_CNFG_CPU_PRESENT != 0u) */
 #endif /*!defined (COMPONENT_PPCA_DEVICE)*/
 
 /** \} group_ppca_cnfg_functions */

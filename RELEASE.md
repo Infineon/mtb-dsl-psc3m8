@@ -1,9 +1,33 @@
-# ModusToolbox™ PSC3M8 Device Support Library 1.2.0
+# ModusToolbox™ PSC3M8 Device Support Library 1.3.0
 ## What's Included?
 
 Refer to the [README.md](./README.md) for a complete description of the ModusToolbox™ PSC3M8 Device Support Library.
 
 ## Change log
+
+### v1.3.0
+#### Drivers Update
+* SysClk: Added APIs that measure a clock against a reference clock and compensate delay cycles. New API:
+   - `Cy_SysClk_ClockStartMeasurement()`,
+   - `Cy_SysClk_ClockStopMeasurement()`,
+   - `Cy_SysClk_ClockCompensate()`.
+* SCB (I2C): Added the optional `continueXfer` field to `cy_stc_scb_i2c_master_xfer_config_t`. It adds buffers to an ongoing master transfer without re-sending the address. To enable it, define CY_SCB_I2C_CONTINUE_XFER_ENABLE=1 (disabled by default).
+* PPCA: Updated the CNFG driver to version 1.10 and added support for PPCA IP v1.1. No functional change for devices with PPCA IP v1.0 (PSC3M8).
+* SysPm: Added extern "C" guards to the SysPm PPU/PDCM and SRF headers for C++ compatibility.
+* Updated the drivers for MISRA C:2023 compliance and removed the obsolete MISRA C:2012 deviation markers. No functional changes.
+
+#### Personality Changes
+* PWM (v2): The Compare 0/1 Parallel Path options are hidden for counters without a CC0/CC1 parallel data path. Updated the waveform visualization.
+
+#### Defect Fixes
+* SysLib: `Cy_SysLib_FaultHandler()` reads the FPU registers only when the FPU (CP10) is enabled. This prevents a nested fault when the FPU is disabled.
+* I2C: Corrected the Master parameter condition and the DRC parameter ID in the I2C personality. Master functionality is now enabled in Master-Slave mode, so regenerating designs that use this mode changes the generated configuration.
+* TCPWM: Corrected the HRPWM availability expression to fix build errors for some MPNs.
+
+#### Recipe-make Update
+* Added DWARF debug information for ARM assembler sources (.s and .S) in Debug configurations to enable source-level assembly debugging.
+* Added TrustZone veneer defaults for CM33_0 and validation for conflicting VCORE_ATTRS settings.
+* Fixed the VS Code Advanced Programming task terminating ModusToolbox™ Programmer when its terminal closes on macOS/Linux.
 
 ### v1.2.0
 #### Drivers Update
@@ -71,17 +95,17 @@ Refer to the [README.md](./README.md) for a complete description of the ModusToo
 
 ## Supported Software and Tools
 
-This version of the ModusToolbox™ PSC3M8 Device Support Library 1.0.0 was validated for the compatibility with the following Software and Tools:
+This version of the ModusToolbox™ PSC3M8 Device Support Library 1.3.0 was validated for the compatibility with the following Software and Tools:
 
 | Software and Tools                                                            | Version      |
 | :---                                                                          | :----        |
 | ModusToolbox™                                                                 | 3.9          |
 | [Infineon Core Library](https://github.com/Infineon/core-lib)                 | 1.8.0        |
-| CMSIS                                                                         | 6.1.0        |
+| CMSIS                                                                         | 6.1.1        |
 | GCC Compiler                                                                  | 14.2.1       |
 | IAR Compiler                                                                  | 9.70.4       |
 | ARM Compiler 6                                                                | 6.22         |
-| FreeRTOS                                                                      | 10.6.202     |
+| FreeRTOS                                                                      | 10.6.203     |
 
 
 ## More information
@@ -91,4 +115,4 @@ For more information, refer to the following documents:
 * [Infineon Technologies AG](https://www.infineon.com)
 
 ---
-© 2026, Cypress Semiconductor Corporation (an Infineon company) or an affiliate of Cypress Semiconductor Corporation.
+© 2026, Infineon Technologies AG, or an affiliate of Infineon Technologies AG.

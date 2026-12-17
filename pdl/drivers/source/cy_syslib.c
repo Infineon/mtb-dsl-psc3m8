@@ -216,39 +216,39 @@ uint32_t Cy_SysLib_GetResetReason(void)
 #if (SRSS_POR_PRESENT)
     uint32_t value =  0UL;
 #endif
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_ACT_FAULT, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_ACT_FAULT, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_ACT_FAULT;
     }
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_TC_DBGRESET, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_TC_DBGRESET, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_TC_DBGRESET;
     }
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_SOFT, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_SOFT, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SOFT0;
     }
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_SOFT1, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_SOFT1, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SOFT1;
     }
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_SOFT2, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_SOFT2, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SOFT2;
     }
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_MCWDT0, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_MCWDT0, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SWWDT0;
     }
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_MCWDT1, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_MCWDT1, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SWWDT1;
     }
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_MCWDT2, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_MCWDT2, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SWWDT2;
     }
-    if(0 != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_MCWDT3, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(RSTCTL_MAIN_LV_RES_CAUSE_RESET_MCWDT3, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SWWDT3;
     }
@@ -276,7 +276,7 @@ uint32_t Cy_SysLib_GetResetReason(void)
     }
 #if (SRSS_POR_PRESENT)
     value = _FLD2VAL(RSTCTL_MAIN_HV_RES_CAUSE_EXTEND_RESET_WDT, SRSS_RES_CAUSE_EXTEND);
-    if(0 != value)
+    if(0U != value)
     {
         if(0U != (value & ((uint32)1 << 0)))
         {
@@ -329,47 +329,47 @@ uint32_t Cy_SysLib_GetResetReason(void)
     }
 #endif
 #else
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_WDT, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_WDT, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_HWWDT;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_ACT_FAULT, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_ACT_FAULT, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_ACT_FAULT;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_DPSLP_FAULT, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_DPSLP_FAULT, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_DPSLP_FAULT;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_TC_DBGRESET, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_TC_DBGRESET, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_TC_DBGRESET;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_SOFT, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_SOFT, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SOFT0;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_SOFT1, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_SOFT1, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SOFT1;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_SOFT2, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_SOFT2, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SOFT2;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_MCWDT0, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_MCWDT0, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SWWDT0;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_MCWDT1, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_MCWDT1, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SWWDT1;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_MCWDT2, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_MCWDT2, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SWWDT2;
     }
-    if(0 != _FLD2VAL(SRSS_RES_CAUSE_RESET_MCWDT3, SRSS_RES_CAUSE))
+    if(0U != _FLD2VAL(SRSS_RES_CAUSE_RESET_MCWDT3, SRSS_RES_CAUSE))
     {
         retVal |= CY_SYSLIB_RESET_SWWDT3;
     }
@@ -649,7 +649,9 @@ void Cy_SysLib_FaultHandler(uint32_t const *faultStackAddr)
 #if ((defined (__FPU_PRESENT) && (__FPU_PRESENT == 1U)) && \
      (defined (__FPU_USED   ) && (__FPU_USED    == 1U)))
     /* Checks cumulative exception bits for floating-point exceptions */
-    if(0U != (__get_FPSCR() & (CY_FPSCR_IXC_Msk | CY_FPSCR_IDC_Msk)))
+    /* PROGTOOLS-8395: FPSCR is not accessible until the startup code enables CP10 (CPACR[21:20]) */
+    if ((0U != (SCB->CPACR & (3UL << 20U))) &&
+        (0U != (__get_FPSCR() & (CY_FPSCR_IXC_Msk | CY_FPSCR_IDC_Msk))))
     {
         cy_faultFrame.s0    = faultStackAddr[CY_S0_Pos];
         cy_faultFrame.s1    = faultStackAddr[CY_S1_Pos];
@@ -833,13 +835,13 @@ void Cy_SysLib_ClearDSRAMWarmBootEntryStatus(void)
 #if defined (CY_IP_MXS40SSRSS)
 bool Cy_SysLib_DebugSessionActive(SRSS_Type *base)
 {
-    CY_ASSERT_L2(base);
+    CY_ASSERT_L2(NULL != base);
     return ((bool)(_FLD2VAL(SRSS_PWR_CTL_DEBUG_SESSION, base->PWR_CTL)));
 }
 
 void Cy_SysLib_DebugCtiMuxConnect(cy_syslib_debug_cti_t *base, uint32_t inTrig, uint32_t outTrig, uint8_t channel, bool enable)
 {
-    CY_ASSERT_L2(base);
+    CY_ASSERT_L2(NULL != base);
     CY_ASSERT_L2(inTrig < DEBUG_TRC_CTI_CTIINEN_COUNT);
     CY_ASSERT_L2(outTrig < DEBUG_TRC_CTI_CTIOUTEN_COUNT);
     CY_ASSERT_L2(channel < DEBUG_TRC_CTI_TR_CHANNEL_COUNT);
@@ -866,7 +868,7 @@ void Cy_SysLib_DebugCtiMuxConnect(cy_syslib_debug_cti_t *base, uint32_t inTrig, 
 #if !defined (CY_DEVICE_ACW)
 cy_en_syslib_lcs_mode_t Cy_SysLib_GetDeviceLCS(cy_syslib_lcs_data_t *base)
 {
-    CY_ASSERT_L2(base);
+    CY_ASSERT_L2(NULL != base);
 
     cy_en_syslib_lcs_mode_t lcsMode;
 

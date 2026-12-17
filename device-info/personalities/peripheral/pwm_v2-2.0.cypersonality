@@ -148,6 +148,14 @@
     <ParamBool id="pCntAMC" name="pCntAMC" desc="pCntAMC" group="Internal" default="`${lookupExpression(pCntAMCEx) eq 1}`" visible="false" editable="false" />
     <ParamString id="pCntParallelPathEx" name="pCntParallelPathEx" desc="pCntParallelPathEx" group="Internal" default="GRP_NR[`${pCntGroup}`].CNT.GRP_DATA_IN_CC_PRESENT" visible="false" editable="false" />
     <ParamBool id="pCntParallelPath" name="pCntParallelPath" desc="Parallel data path for CC0/CC1 present for this counter group" group="Internal" default="`${lookupExpression(pCntParallelPathEx, 0) ne 0}`" visible="false" editable="false" />
+    <!-- GRP_DATA_IN_CC_PRESENT is a per-counter-group attribute and therefore cannot indicate
+         that only one of the two compare channels provides a parallel data path. The
+         per-channel attributes below carry that detail. A missing attribute falls back to 1
+         (present), which preserves the existing behaviour. -->
+    <ParamString id="pCntCC0ParallelPathEx" name="pCntCC0ParallelPathEx" desc="pCntCC0ParallelPathEx" group="Internal" default="GRP_NR[`${pCntGroup}`].CNT.GRP_DATA_IN_CC0_PRESENT" visible="false" editable="false" />
+    <ParamBool id="pCntCC0ParallelPath" name="pCntCC0ParallelPath" desc="Parallel data path for CC0 present for this counter group" group="Internal" default="`${lookupExpression(pCntCC0ParallelPathEx, 1) ne 0}`" visible="false" editable="false" />
+    <ParamString id="pCntCC1ParallelPathEx" name="pCntCC1ParallelPathEx" desc="pCntCC1ParallelPathEx" group="Internal" default="GRP_NR[`${pCntGroup}`].CNT.GRP_DATA_IN_CC1_PRESENT" visible="false" editable="false" />
+    <ParamBool id="pCntCC1ParallelPath" name="pCntCC1ParallelPath" desc="Parallel data path for CC1 present for this counter group" group="Internal" default="`${lookupExpression(pCntCC1ParallelPathEx, 1) ne 0}`" visible="false" editable="false" />
     <ParamBool id="pPPCABlock" name="PPCA Block" desc="Is from PPCA Block" group="Internal" default="`${(&quot;mxs40ppss&quot; eq getIpBlockName())}`" visible="false" editable="false" />
     <!-- Platform flag params — computed from IP block name for cross-platform ExposedMember support -->
     <ParamBool id="isMxs40tcpwm" name="isMxs40tcpwm" group="Internal" default="`${&quot;mxs40tcpwm&quot; eq getIpBlockName()}`" visible="false" editable="false" desc="True when IP block is mxs40tcpwm" />
@@ -284,7 +292,7 @@
     <ParamBool id="EnableCompare0Swap" name="Enable Compare 0 `${swap_enable ? &quot;Switch&quot; : &quot;Update&quot;}`" group="Compare 0" default="false" visible="true" editable="true" desc="`${((isMxs40tcpwm || pPPCABlock) &amp;&amp; !swap_enable) ? &quot;Specifies updating of the active CC0 (Compare 0) from the buffered CC0 (Compare 0 Buff) value.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Checked:&lt;/b&gt; the Compare 0 Buff value is shadow-copied into the active Compare 0 on a TC (Terminal Count) event when an update is pending; the Compare 0 Buff value itself is retained.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Unchecked:&lt;/b&gt; the active Compare 0 is never updated from Compare 0 Buff.&lt;/li&gt;&lt;/ul&gt;When enabled, the &lt;b&gt;Compare 0 Buff&lt;/b&gt; field becomes available.&quot; : &quot;Specifies switching of the CC0 (Compare 0) and buffered CC0 (Compare 0 Buff) values.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Checked:&lt;/b&gt; the active Compare 0 and Compare 0 Buff are swapped on a TC (Terminal Count) event when a switch is pending.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Unchecked:&lt;/b&gt; the values are never switched.&lt;/li&gt;&lt;/ul&gt;When enabled, the &lt;b&gt;Compare 0 Buff&lt;/b&gt; field becomes available.&quot;}`" />
     <ParamRange id="Compare1" name="Compare 0 Buff" group="Compare 0" default="16384" min="0" max="`${pCntWidthMax}`" resolution="1" visible="`${EnableCompare0Swap}`" editable="true" desc="Sets the buffered Compare 0 (CC0) value. When Compare 0 swapping is enabled, this value is swapped into the active Compare 0 register on a TC (Terminal Count) event.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0–65535 (16-bit resolution) or 0–4294967295 (32-bit resolution).`${pCnthrpwm ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the CC0_BUFF register are used by the paired &lt;b&gt;Compare 0 Buff HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (pCntWidth - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (16-bit resolution) or 0-&quot; . (pow(2, 32 - pHrpwmWidth) - 1) . &quot; (32-bit resolution).&quot;) : &quot;&quot;}`" />
     <ParamRange id="Compare1_hrpwm" name="Compare 0 Buff HRPWM Ticks" group="Compare 0" default="0" min="0" max="`${pHrpwmElements - 1}`" resolution="1" visible="`${pHrpwmActive &amp;&amp; EnableCompare0Swap}`" editable="true" desc="HRPWM micro-tick value placed in the bottom `${pHrpwmWidth}` bits of the CC0_BUFF (Compare 0 Buff) register. The value written to hardware is {Compare 0 Buff : micro-ticks} = (Compare 0 Buff &amp;lt;&amp;lt; `${pHrpwmWidth}`) + this value, adding sub-counter-clock resolution to the buffered compare edge without changing the entered Compare 0 Buff.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0 to `${pHrpwmElements - 1}`. Available only when HRPWM is enabled (PWM and PWM Dead Time modes)." />
-    <ParamBool id="EnableCC0ParallelPath" name="Enable Compare 0 Parallel Path" group="Compare 0" default="false" visible="`${pCntParallelPath}`" editable="`${pCntParallelPath}`" desc="Enables parallel data path for CC0. This will bypass CC0 and CC0_BUFF registers. AHB access to CC0 and CC0_BUFF is also disabled in this case." />
+    <ParamBool id="EnableCC0ParallelPath" name="Enable Compare 0 Parallel Path" group="Compare 0" default="false" visible="`${pCntParallelPath &amp;&amp; pCntCC0ParallelPath}`" editable="`${pCntParallelPath &amp;&amp; pCntCC0ParallelPath}`" desc="Enables parallel data path for CC0. This will bypass CC0 and CC0_BUFF registers. AHB access to CC0 and CC0_BUFF is also disabled in this case." />
 
     <!--Compare1-->
     <ParamRange id="Compare2" name="Compare 1" group="Compare 1" default="16384" min="0" max="`${pCntWidthMax}`" resolution="1" visible="`${pCntCC1}`" editable="true" desc="Sets the Compare 1 (CC1) value. A compare match (cc1_match) event is generated when COUNTER equals this value, which modify the PWM output according to the configured compare action.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0–65535 (16-bit resolution) or 0–4294967295 (32-bit resolution).`${pCnthrpwm ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the CC1 register are used by the paired &lt;b&gt;Compare 1 HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (pCntWidth - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (16-bit resolution) or 0-&quot; . (pow(2, 32 - pHrpwmWidth) - 1) . &quot; (32-bit resolution).&quot;) : &quot;&quot;}`" />
@@ -292,16 +300,16 @@
     <ParamBool id="EnableCompare1Swap" name="Enable Compare 1 `${swap_enable ? &quot;Switch&quot; : &quot;Update&quot;}`" group="Compare 1" default="false" visible="`${pCntCC1}`" editable="true" desc="`${((isMxs40tcpwm || pPPCABlock) &amp;&amp; !swap_enable) ? &quot;Specifies updating of the active CC1 (Compare 1) from the buffered CC1 (Compare 1 Buff) value.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Checked:&lt;/b&gt; the Compare 1 Buff value is shadow-copied into the active Compare 1 on a TC (Terminal Count) event when an update is pending; the Compare 1 Buff value itself is retained.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Unchecked:&lt;/b&gt; the active Compare 1 is never updated from Compare 1 Buff.&lt;/li&gt;&lt;/ul&gt;When enabled, the &lt;b&gt;Compare 1 Buff&lt;/b&gt; field becomes available.&quot; : &quot;Specifies switching of the CC1 (Compare 1) and buffered CC1 (Compare 1 Buff) values.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Checked:&lt;/b&gt; the active Compare 1 and Compare 1 Buff are swapped on a TC (Terminal Count) event when a switch is pending.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Unchecked:&lt;/b&gt; the values are never switched.&lt;/li&gt;&lt;/ul&gt;When enabled, the &lt;b&gt;Compare 1 Buff&lt;/b&gt; field becomes available.&quot;}`" />
     <ParamRange id="Compare3" name="Compare 1 Buff" group="Compare 1" default="16384" min="0" max="`${pCntWidthMax}`" resolution="1" visible="`${EnableCompare1Swap &amp;&amp; pCntCC1}`" editable="true" desc="Sets the buffered Compare 1 (CC1) value. When Compare 1 swapping is enabled, this value is swapped into the active Compare 1 register on a TC (Terminal Count) event.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0–65535 (16-bit resolution) or 0–4294967295 (32-bit resolution).`${pCnthrpwm ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the CC1_BUFF register are used by the paired &lt;b&gt;Compare 1 Buff HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (pCntWidth - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (16-bit resolution) or 0-&quot; . (pow(2, 32 - pHrpwmWidth) - 1) . &quot; (32-bit resolution).&quot;) : &quot;&quot;}`" />
     <ParamRange id="Compare3_hrpwm" name="Compare 1 Buff HRPWM Ticks" group="Compare 1" default="0" min="0" max="`${pHrpwmElements - 1}`" resolution="1" visible="`${pHrpwmActive &amp;&amp; EnableCompare1Swap &amp;&amp; pCntCC1}`" editable="true" desc="HRPWM micro-tick value placed in the bottom `${pHrpwmWidth}` bits of the CC1_BUFF (Compare 1 Buff) register. The value written to hardware is {Compare 1 Buff : micro-ticks} = (Compare 1 Buff &amp;lt;&amp;lt; `${pHrpwmWidth}`) + this value, adding sub-counter-clock resolution to the buffered compare edge without changing the entered Compare 1 Buff.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0 to `${pHrpwmElements - 1}`. Available only when HRPWM is enabled (PWM and PWM Dead Time modes)." />
-    <ParamBool id="EnableCC1ParallelPath" name="Enable Compare 1 Parallel Path" group="Compare 1" default="false" visible="`${pCntParallelPath}`" editable="`${pCntParallelPath}`" desc="Enables parallel data path for CC1. This will bypass CC1 and CC1_BUFF registers. AHB access to CC1 and CC1_BUFF is also disabled in this case." />
+    <ParamBool id="EnableCC1ParallelPath" name="Enable Compare 1 Parallel Path" group="Compare 1" default="false" visible="`${pCntParallelPath &amp;&amp; pCntCC1ParallelPath}`" editable="`${pCntParallelPath &amp;&amp; pCntCC1ParallelPath}`" desc="Enables parallel data path for CC1. This will bypass CC1 and CC1_BUFF registers. AHB access to CC1 and CC1_BUFF is also disabled in this case." />
 
     <!--Dead Time-->
     <ParamRange id="DeadClocks" name="Line Out DT Clocks" group="Dead Time" default="0" min="0" max="`${(pCntAMC) ? 65535 : 255}`" resolution="1" visible="`${PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME}`" editable="true" desc="Counter clock cycles of dead time before activating line_out (DT_LINE_OUT_H:L field).&lt;br&gt;Without advanced motor control the dead time is 8-bit and this single value applies to both line_out and line_compl_out (Line Compl DT Clocks has no effect).&lt;br&gt;&lt;br&gt;Line Out DT Clocks Buff handling on a TC (Terminal Count) event:&lt;ul&gt;&lt;li&gt;&lt;b&gt;Swapping Enable unchecked (shadow-copy mode):&lt;/b&gt; the buffered value is shadow-transferred into this register.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Swapping Enable checked:&lt;/b&gt; the buffered value has no effect, because dead time switching is not supported for the buffered DT registers.&lt;/li&gt;&lt;/ul&gt;&lt;b&gt;Range:&lt;/b&gt; 0–255, or 0–65535 with advanced motor control.`${(pCnthrpwm &amp;&amp; pCntAMC) ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the DT_LINE_OUT register are used by the paired &lt;b&gt;Line Out DT HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (16 - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (with advanced motor control).&quot;) : &quot;&quot;}`" />
     <ParamRange id="DeadClocks_hrpwm" name="Line Out DT HRPWM Ticks" group="Dead Time" default="0" min="0" max="`${pHrpwmElements - 1}`" resolution="1" visible="`${pHrpwmActive &amp;&amp; pCntAMC &amp;&amp; (PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME)}`" editable="true" desc="HRPWM micro-tick value placed in the bottom `${pHrpwmWidth}` bits of the DT_LINE_OUT register. The value written to hardware is {Line Out DT Clocks : micro-ticks} = (Line Out DT Clocks &amp;lt;&amp;lt; `${pHrpwmWidth}`) + this value, adding sub-counter-clock resolution to the line_out dead time without changing the entered Line Out DT Clocks.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0 to `${pHrpwmElements - 1}`. Available only when HRPWM is enabled (PWM Dead Time mode) on devices with advanced motor control (AMC) support." />
-    <ParamRange id="DeadClocks_compl" name="Line Compl DT Clocks" group="Dead Time" default="0" min="0" max="`${(pCntAMC) ? 65535 : 255}`" resolution="1" visible="`${PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME}`" editable="true" desc="Counter clock cycles of dead time before activating line_compl_out (DT_LINE_COMPL_OUT field).&lt;br&gt;&lt;br&gt;Line Compl DT Clocks Buff handling on a TC (Terminal Count) event:&lt;ul&gt;&lt;li&gt;&lt;b&gt;Swapping Enable unchecked (shadow-copy mode):&lt;/b&gt; the buffered value is shadow-transferred into this register.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Swapping Enable checked:&lt;/b&gt; the buffered value has no effect, because dead time switching is not supported for the buffered DT registers.&lt;/li&gt;&lt;/ul&gt;&lt;b&gt;Range:&lt;/b&gt; 0–65535 (advanced motor control only).`${(pCnthrpwm &amp;&amp; pCntAMC) ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the DT_LINE_COMPL_OUT register are used by the paired &lt;b&gt;Line Compl DT HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (16 - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (with advanced motor control).&quot;) : &quot;&quot;}`" />
+    <ParamRange id="DeadClocks_compl" name="Line Compl DT Clocks" group="Dead Time" default="0" min="0" max="`${(pCntAMC) ? 65535 : 255}`" resolution="1" visible="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; pCntAMC}`" editable="true" desc="Counter clock cycles of dead time before activating line_compl_out (DT_LINE_COMPL_OUT field).&lt;br&gt;&lt;br&gt;Line Compl DT Clocks Buff handling on a TC (Terminal Count) event:&lt;ul&gt;&lt;li&gt;&lt;b&gt;Swapping Enable unchecked (shadow-copy mode):&lt;/b&gt; the buffered value is shadow-transferred into this register.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Swapping Enable checked:&lt;/b&gt; the buffered value has no effect, because dead time switching is not supported for the buffered DT registers.&lt;/li&gt;&lt;/ul&gt;&lt;b&gt;Range:&lt;/b&gt; 0–65535 (advanced motor control only).`${(pCnthrpwm &amp;&amp; pCntAMC) ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the DT_LINE_COMPL_OUT register are used by the paired &lt;b&gt;Line Compl DT HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (16 - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (with advanced motor control).&quot;) : &quot;&quot;}`" />
     <ParamRange id="DeadClocks_compl_hrpwm" name="Line Compl DT HRPWM Ticks" group="Dead Time" default="0" min="0" max="`${pHrpwmElements - 1}`" resolution="1" visible="`${pHrpwmActive &amp;&amp; pCntAMC &amp;&amp; (PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME)}`" editable="true" desc="HRPWM micro-tick value placed in the bottom `${pHrpwmWidth}` bits of the DT_LINE_COMPL_OUT register. The value written to hardware is {Line Compl DT Clocks : micro-ticks} = (Line Compl DT Clocks &amp;lt;&amp;lt; `${pHrpwmWidth}`) + this value, adding sub-counter-clock resolution to the line_compl_out dead time without changing the entered Line Compl DT Clocks.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0 to `${pHrpwmElements - 1}`. Available only when HRPWM is enabled (PWM Dead Time mode) on devices with advanced motor control (AMC) support." />
     <ParamRange id="DeadClocksBuff" name="Line Out DT Clocks Buff" group="Dead Time" default="0" min="0" max="`${(pCntAMC) ? 65535 : 255}`" resolution="1" visible="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; ((&quot;mxs40tcpwm&quot; eq getIpBlockName()) || (&quot;mxtcpwm_ver2&quot; eq getIpBlockName()) || (&quot;mxs40ppss&quot; eq getIpBlockName()))}`" editable="true" desc="Buffered dead time before activating line_out (DT_BUFF_LINE_OUT_H:L field).&lt;br&gt;Applied to the active Line Out DT Clocks register on a TC (Terminal Count) event:&lt;ul&gt;&lt;li&gt;&lt;b&gt;Swapping Enable unchecked (shadow-copy mode):&lt;/b&gt; shadow-transferred into the active register.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Swapping Enable checked:&lt;/b&gt; has no effect, because dead time switching is not supported for the buffered DT registers.&lt;/li&gt;&lt;/ul&gt;Without advanced motor control the dead time is 8-bit and this single value applies to both line_out and line_compl_out (Line Compl DT Clocks Buff has no effect).&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0–255, or 0–65535 with advanced motor control.`${(pCnthrpwm &amp;&amp; pCntAMC) ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the DT_BUFF_LINE_OUT register are used by the paired &lt;b&gt;Line Out DT Buff HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (16 - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (with advanced motor control).&quot;) : &quot;&quot;}`" />
     <ParamRange id="DeadClocksBuff_hrpwm" name="Line Out DT Buff HRPWM Ticks" group="Dead Time" default="0" min="0" max="`${pHrpwmElements - 1}`" resolution="1" visible="`${pHrpwmActive &amp;&amp; pCntAMC &amp;&amp; (PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; ((&quot;mxs40tcpwm&quot; eq getIpBlockName()) || (&quot;mxtcpwm_ver2&quot; eq getIpBlockName()) || (&quot;mxs40ppss&quot; eq getIpBlockName()))}`" editable="true" desc="HRPWM micro-tick value placed in the bottom `${pHrpwmWidth}` bits of the DT_BUFF_LINE_OUT register. The value written to hardware is {Line Out DT Clocks Buff : micro-ticks} = (Line Out DT Clocks Buff &amp;lt;&amp;lt; `${pHrpwmWidth}`) + this value, adding sub-counter-clock resolution to the buffered line_out dead time without changing the entered Line Out DT Clocks Buff.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0 to `${pHrpwmElements - 1}`. Available only when HRPWM is enabled (PWM Dead Time mode) on devices with advanced motor control (AMC) support." />
-    <ParamRange id="DeadClocksBuff_compl" name="Line Compl DT Clocks Buff" group="Dead Time" default="0" min="0" max="`${(pCntAMC) ? 65535 : 255}`" resolution="1" visible="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; ((&quot;mxs40tcpwm&quot; eq getIpBlockName()) || (&quot;mxtcpwm_ver2&quot; eq getIpBlockName()) || (&quot;mxs40ppss&quot; eq getIpBlockName()))}`" editable="true" desc="Buffered dead time before activating line_compl_out (DT_BUFF_LINE_COMPL_OUT field).&lt;br&gt;Applied to the active Line Compl DT Clocks register on a TC (Terminal Count) event:&lt;ul&gt;&lt;li&gt;&lt;b&gt;Swapping Enable unchecked (shadow-copy mode):&lt;/b&gt; shadow-transferred into the active register.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Swapping Enable checked:&lt;/b&gt; has no effect, because dead time switching is not supported for the buffered DT registers.&lt;/li&gt;&lt;/ul&gt;&lt;b&gt;Range:&lt;/b&gt; 0–65535 (advanced motor control only).`${(pCnthrpwm &amp;&amp; pCntAMC) ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the DT_BUFF_LINE_COMPL_OUT register are used by the paired &lt;b&gt;Line Compl DT Buff HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (16 - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (with advanced motor control).&quot;) : &quot;&quot;}`" />
+    <ParamRange id="DeadClocksBuff_compl" name="Line Compl DT Clocks Buff" group="Dead Time" default="0" min="0" max="`${(pCntAMC) ? 65535 : 255}`" resolution="1" visible="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; pCntAMC &amp;&amp; ((&quot;mxs40tcpwm&quot; eq getIpBlockName()) || (&quot;mxtcpwm_ver2&quot; eq getIpBlockName()) || (&quot;mxs40ppss&quot; eq getIpBlockName()))}`" editable="true" desc="Buffered dead time before activating line_compl_out (DT_BUFF_LINE_COMPL_OUT field).&lt;br&gt;Applied to the active Line Compl DT Clocks register on a TC (Terminal Count) event:&lt;ul&gt;&lt;li&gt;&lt;b&gt;Swapping Enable unchecked (shadow-copy mode):&lt;/b&gt; shadow-transferred into the active register.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Swapping Enable checked:&lt;/b&gt; has no effect, because dead time switching is not supported for the buffered DT registers.&lt;/li&gt;&lt;/ul&gt;&lt;b&gt;Range:&lt;/b&gt; 0–65535 (advanced motor control only).`${(pCnthrpwm &amp;&amp; pCntAMC) ? (&quot;&lt;br&gt;&lt;br&gt;When &lt;b&gt;HRPWM&lt;/b&gt; is enabled, the low &quot; . pHrpwmWidth . &quot; bits of the DT_BUFF_LINE_COMPL_OUT register are used by the paired &lt;b&gt;Line Compl DT Buff HRPWM Ticks&lt;/b&gt; field, so the effective usable range of this value is reduced to the upper &quot; . (16 - pHrpwmWidth) . &quot; bits.&lt;br&gt;&lt;b&gt;HRPWM Integer range:&lt;/b&gt; 0-&quot; . (pow(2, 16 - pHrpwmWidth) - 1) . &quot; (with advanced motor control).&quot;) : &quot;&quot;}`" />
     <ParamRange id="DeadClocksBuff_compl_hrpwm" name="Line Compl DT Buff HRPWM Ticks" group="Dead Time" default="0" min="0" max="`${pHrpwmElements - 1}`" resolution="1" visible="`${pHrpwmActive &amp;&amp; pCntAMC &amp;&amp; (PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; ((&quot;mxs40tcpwm&quot; eq getIpBlockName()) || (&quot;mxtcpwm_ver2&quot; eq getIpBlockName()) || (&quot;mxs40ppss&quot; eq getIpBlockName()))}`" editable="true" desc="HRPWM micro-tick value placed in the bottom `${pHrpwmWidth}` bits of the DT_BUFF_LINE_COMPL_OUT register. The value written to hardware is {Line Compl DT Clocks Buff : micro-ticks} = (Line Compl DT Clocks Buff &amp;lt;&amp;lt; `${pHrpwmWidth}`) + this value, adding sub-counter-clock resolution to the buffered line_compl_out dead time without changing the entered Line Compl DT Clocks Buff.&lt;br&gt;&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; 0 to `${pHrpwmElements - 1}`. Available only when HRPWM is enabled (PWM Dead Time mode) on devices with advanced motor control (AMC) support." />
 
     <!--Dithering-->
@@ -794,12 +802,21 @@
          enables are honored directly (legacy behavior). This gate no longer suppresses the buffered
          visualization - it only selects between the two buffer-transfer semantics (see pAnyPersist below). -->
     <ParamBool id="pSwapEnableEff" name="pSwapEnableEff" desc="pSwapEnableEff" group="Internal" default="`${((&quot;mxs40tcpwm&quot; eq getIpBlockName()) || pPPCABlock) ? swap_enable : true}`" visible="false" editable="false" />
+    <!-- The compare/period buffer swap only ever occurs when a Swap Input is configured (see the
+         "Swap Input" parameter). When Swap Input is Disabled no swap request is ever raised, so the
+         buffered value is never loaded into the active register and the visualization must render as if
+         no per-register switch/update were enabled. This gate is AND-ed into the effective swap flags below
+         so the whole swap/update visualization is suppressed while Swap Input is Disabled. -->
+    <ParamBool id="pSwapInputEn" name="pSwapInputEn" desc="pSwapInputEn" group="Internal" default="`${SwapInput ne CY_TCPWM_INPUT_DISABLED}`" visible="false" editable="false" />
     <!-- The per-register Enable*Swap options drive the buffered visualization REGARDLESS of the global
          "Swapping Enable": whenever an Enable*Swap is set the buffered value is loaded into the active
-         register on a TC, so the even displayed periods always show the buffered value. -->
-    <ParamBool id="pPeriodSwapEff" name="pPeriodSwapEff" desc="pPeriodSwapEff" group="Internal" default="`${EnablePeriodSwap}`" visible="false" editable="false" />
-    <ParamBool id="pCompare0SwapEff" name="pCompare0SwapEff" desc="pCompare0SwapEff" group="Internal" default="`${EnableCompare0Swap}`" visible="false" editable="false" />
-    <ParamBool id="pCompare1SwapEff" name="pCompare1SwapEff" desc="pCompare1SwapEff" group="Internal" default="`${EnableCompare1Swap}`" visible="false" editable="false" />
+         register on a TC, so the even displayed periods always show the buffered value. This only applies
+         while a Swap Input is configured (pSwapInputEn) - see the gate comment above. -->
+    <ParamBool id="pPeriodSwapEff" name="pPeriodSwapEff" desc="pPeriodSwapEff" group="Internal" default="`${EnablePeriodSwap &amp;&amp; pSwapInputEn}`" visible="false" editable="false" />
+    <ParamBool id="pCompare0SwapEff" name="pCompare0SwapEff" desc="pCompare0SwapEff" group="Internal" default="`${EnableCompare0Swap &amp;&amp; pSwapInputEn}`" visible="false" editable="false" />
+    <ParamBool id="pCompare1SwapEff" name="pCompare1SwapEff" desc="pCompare1SwapEff" group="Internal" default="`${EnableCompare1Swap &amp;&amp; pSwapInputEn}`" visible="false" editable="false" />
+    <!-- The buffered line-source selection is applied via the same swap-pending trigger, so it is gated by pSwapInputEn too. -->
+    <ParamBool id="pReloadLineSelEff" name="pReloadLineSelEff" desc="pReloadLineSelEff" group="Internal" default="`${reload_line_sel &amp;&amp; pSwapInputEn}`" visible="false" editable="false" />
     <!-- Persist mode: global "Swapping Enable" OFF while a per-register Enable*Swap is ON. Without a
          bidirectional swap the buffer is copied to the active register on the first TC and then stays, so
          EVERY displayed period after the first (the odd periods 3/5/7 as well as the even periods) uses the
@@ -807,23 +824,23 @@
          (regular) value and the buffered value alternates every other period (existing behavior). Non-mxs40
          blocks force pSwapEnableEff true, so pAnyPersist is false there and they keep the legacy alternating
          representation. -->
-    <ParamBool id="pAnyPersist" name="pAnyPersist" desc="pAnyPersist" group="Internal" default="`${(!pSwapEnableEff) &amp;&amp; (EnablePeriodSwap || EnableCompare0Swap || EnableCompare1Swap)}`" visible="false" editable="false" />
+    <ParamBool id="pAnyPersist" name="pAnyPersist" desc="pAnyPersist" group="Internal" default="`${(!pSwapEnableEff) &amp;&amp; (pPeriodSwapEff || pCompare0SwapEff || pCompare1SwapEff)}`" visible="false" editable="false" />
 
     <ParamBool id="pEnCAndNEnP" name="pEnCAndNEnP" desc="pEnCAndNEnP" group="Internal" default="`${EnableCompare0Swap &amp;&amp; (!EnablePeriodSwap)}`" visible="false" editable="false" />
     <ParamBool id="pEnCAndEnP" name="pEnCAndEnP" desc="pEnCAndEnP" group="Internal" default="`${EnableCompare0Swap &amp;&amp; EnablePeriodSwap}`" visible="false" editable="false" />
     <ParamBool id="pNEnCOrAssymAndC0GtP1" name="pNEnCOrAssymAndC0GtP1" desc="pNEnCOrAssymAndC0GtP1" group="Internal" default="`${((!EnableCompare0Swap) || pAlignAsymm)&amp;&amp; pC0GtP1}`" visible="false" editable="false" />
     <ParamBool id="pNePrsAndEnCAndEnP" name="pNePrsAndEnCAndEnP" desc="pNePrsAndEnCAndEnP" group="Internal" default="`${pPwmNePrs &amp;&amp; pEnCAndEnP}`" visible="false" editable="false" />
 
-    <!-- Effective Period-2 dead-time values for the shared Dead Time visualization. Unlike the Compare and
-         Period buffers, dead time switching is NOT supported by the swap mechanism: the buffered dead time
-         (DeadClocksBuff / DeadClocksBuff_compl) is shadow-transferred into the active DT register on a TC
-         event only when "Swapping Enable" is UNCHECKED (shadow-copy mode). When swapping is enabled the DT
-         buffer has no effect, so the second displayed period keeps the active dead time. Therefore period 2
-         shows the buffered dead time when swapping is off and the active dead time when swapping is on -
-         the inverse of the Compare/Period swap events. The mxs40tcpwm and mxs40ppss (PPCA) blocks both
-         expose "Swapping Enable", so both honor it here; the remaining blocks have no such switch and keep
-         the legacy behavior of always showing the buffered value on the second period. -->
-    <ParamBool id="pDtBuffP2Applies" name="pDtBuffP2Applies" desc="pDtBuffP2Applies" group="Internal" default="`${((&quot;mxs40tcpwm&quot; eq getIpBlockName()) || pPPCABlock) ? (!swap_enable) : true}`" visible="false" editable="false" />
+    <!-- Effective Period-2 dead-time values for the shared Dead Time visualization. The buffered dead time
+         (DeadClocksBuff / DeadClocksBuff_compl) shares the same swap mechanism as the Compare and Period
+         buffers, so it is only shadow-transferred into the active DT register on a swap event, which is
+         raised by the Swap Input (pSwapInputEn). Dead time switching is NOT supported, so the transfer only
+         happens when "Swapping Enable" is UNCHECKED (shadow-copy mode); when swapping is enabled the DT
+         buffer has no effect. Therefore period 2 shows the buffered dead time only when a Swap Input is
+         configured AND swapping is off, and the active dead time otherwise. The mxs40tcpwm and mxs40ppss
+         (PPCA) blocks both expose "Swapping Enable", so both honor it here; the remaining blocks have no
+         such switch and keep the legacy behavior of showing the buffered value on the second period. -->
+    <ParamBool id="pDtBuffP2Applies" name="pDtBuffP2Applies" desc="pDtBuffP2Applies" group="Internal" default="`${pSwapInputEn &amp;&amp; (((&quot;mxs40tcpwm&quot; eq getIpBlockName()) || pPPCABlock) ? (!swap_enable) : true)}`" visible="false" editable="false" />
     <ParamRange id="pDtP2" name="pDtP2" desc="pDtP2" group="Internal" default="`${pDtBuffP2Applies ? DeadClocksBuff : DeadClocks}`" min="0" max="65535" resolution="1" visible="false" editable="false" />
     <ParamRange id="pDtP2Compl" name="pDtP2Compl" desc="pDtP2Compl" group="Internal" default="`${pDtBuffP2Applies ? DeadClocksBuff_compl : DeadClocks_compl}`" min="0" max="65535" resolution="1" visible="false" editable="false" />
 
@@ -845,10 +862,10 @@
     <ParamString id="y_lcV_L" name="y_lcV_L" group="General" default="`${InvertPwm_n ? y_line_n_hi : y_line_n_lo}`" visible="false" editable="false" desc="" />
 
     <!-- Effective Output Line Source per period group (Output Lines Source group mux). Period 1 always uses the main source (line_out_source / linecompl_out_source). When the Line Sel buffer (reload_line_sel) is OFF every period uses the main source, so these collapse to the main source and every waveform vertex renders identically to the pre-buffer behavior. When it is ON: EVEN displayed periods (P2/P4/P6/P8) take the buffered source; ODD displayed periods after the first (P3/P5/P7) take the main source when the Swapping Enable feature is effective (buff<->main swap on each TC) or the buffered source when it is not (buff is copied into main once and held). Mirrors the existing period/compare buffered swap/copy machinery. -->
-    <ParamString id="cuw_loSrcE" name="cuw_loSrcE" group="General" default="`${reload_line_sel ? buff_line_out_source : line_out_source}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_loSrcO" name="cuw_loSrcO" group="General" default="`${reload_line_sel ? (pSwapEnableEff ? line_out_source : buff_line_out_source) : line_out_source}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_lcSrcE" name="cuw_lcSrcE" group="General" default="`${reload_line_sel ? buff_linecompl_out_source : linecompl_out_source}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_lcSrcO" name="cuw_lcSrcO" group="General" default="`${reload_line_sel ? (pSwapEnableEff ? linecompl_out_source : buff_linecompl_out_source) : linecompl_out_source}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_loSrcE" name="cuw_loSrcE" group="General" default="`${pReloadLineSelEff ? buff_line_out_source : line_out_source}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_loSrcO" name="cuw_loSrcO" group="General" default="`${pReloadLineSelEff ? (pSwapEnableEff ? line_out_source : buff_line_out_source) : line_out_source}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_lcSrcE" name="cuw_lcSrcE" group="General" default="`${pReloadLineSelEff ? buff_linecompl_out_source : linecompl_out_source}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_lcSrcO" name="cuw_lcSrcO" group="General" default="`${pReloadLineSelEff ? (pSwapEnableEff ? linecompl_out_source : buff_linecompl_out_source) : linecompl_out_source}`" visible="false" editable="false" desc="" />
 
     <!-- Output Line Source classification flags per period group, shared by the numeric Timings chains (cuw_tgL* line_out, cuw_tcL* line_compl_out). IsC1 = Constant 1 (all high); IsC0 = Constant 0 / GPIO Port Default / Motif Out (all low - none of these are driven by the counter); IsInv = Inverted PWM. PWM Signal leaves all three false. Main = period 1 source; E = effective even source (cuw_loSrcE / cuw_lcSrcE); O = effective odd-after-first source (cuw_loSrcO / cuw_lcSrcO). With the default sources every flag is false, so the level chains keep their untouched raw / inverted values. -->
     <ParamBool id="loMainIsC1" name="loMainIsC1" group="General" default="`${line_out_source eq CY_TCPWM_OUTPUT_CONSTANT_1}`" visible="false" editable="false" desc="" />
@@ -3262,7 +3279,13 @@
          ALTERNATING high/low levels, drawing a spurious vertical notch / peak at the end of the graph.
          To suppress it, each segment level is made "sticky": once a transition X reaches the window edge
          (&gt;= 800) the level is frozen to the previous in-window level, so the waveform runs flat to x=800 and
-         stops. In-window transitions are unchanged, so periods that fully fit render exactly as before.
+         stops. Each freeze gate tests the DEAD-TIME-SHIFTED per-vertex X (cuw_*_Os for line_out, cuw_*_Cs for
+         line_compl_out) - i.e. exactly the X the polyline draws with - NOT the bare (undelayed) vertex. This is
+         identical when dead time is off (the shifted X equals the raw X), but in dead-time mode it also freezes
+         the level when a last-period activating edge is delayed to/past the window edge (its shifted X is
+         clamped to 800 while the raw X is still &lt; 800). Testing the raw X there would leave the level unfrozen
+         and draw a front flush at x=800 with no dead-time lead-in (a spurious zero-dead-time "snap" at the end
+         of the graph). In-window transitions are unchanged, so periods that fully fit render exactly as before.
          cuw_co_* = line_out levels (350/380); cuw_cn_* = line_compl_out levels (430/400). Entry level holds
          the period-3 end level when slot 4 itself is degenerate (cuw_b3 &gt;= 800). The entry test uses the
          dead-time-shifted boundary (cuw_b3_O / cuw_b3_C) instead of the bare cuw_b3: this is identical when
@@ -3282,65 +3305,65 @@
     <ParamString id="cuw_b3O_raw" name="cuw_b3O_raw" group="General" default="`${cuw_b3 + ((cuw_p3end &gt; cuw_p3L4) ? cuw_dtOutPxE : 0)}`" visible="false" editable="false" desc="" />
     <ParamString id="cuw_b3C_raw" name="cuw_b3C_raw" group="General" default="`${cuw_b3 + ((cuw_p3L4 &gt; cuw_p3end) ? cuw_dtComplPxE : 0)}`" visible="false" editable="false" desc="" />
     <ParamString id="cuw_co_4_0" name="cuw_co_4_0" group="General" default="`${(cuw_b3_O &gt;= 800) ? ((cuw_b3O_raw &gt; 800) ? cuw_p3y4 : cuw_p4y0) : cuw_p4y0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_4_1" name="cuw_co_4_1" group="General" default="`${(cuw_xA4 &gt;= 800) ? cuw_co_4_0 : cuw_p4y1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_4_2" name="cuw_co_4_2" group="General" default="`${(cuw_xB4 &gt;= 800) ? cuw_co_4_1 : cuw_p4y2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_4_a" name="cuw_co_4_a" group="General" default="`${(cuw_rx7 &gt;= 800) ? cuw_co_4_2 : cuw_p4ya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_4_3" name="cuw_co_4_3" group="General" default="`${(cuw_xC4 &gt;= 800) ? cuw_co_4_a : cuw_p4y3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_4_4" name="cuw_co_4_4" group="General" default="`${(cuw_xD4 &gt;= 800) ? cuw_co_4_3 : cuw_p4y4}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_5_0" name="cuw_co_5_0" group="General" default="`${(cuw_b4 &gt;= 800) ? cuw_co_4_4 : cuw_p5y0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_5_1" name="cuw_co_5_1" group="General" default="`${(cuw_xA5 &gt;= 800) ? cuw_co_5_0 : cuw_p5y1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_5_2" name="cuw_co_5_2" group="General" default="`${(cuw_xB5 &gt;= 800) ? cuw_co_5_1 : cuw_p5y2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_5_a" name="cuw_co_5_a" group="General" default="`${(cuw_rx9 &gt;= 800) ? cuw_co_5_2 : cuw_p5ya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_5_3" name="cuw_co_5_3" group="General" default="`${(cuw_xC5 &gt;= 800) ? cuw_co_5_a : cuw_p5y3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_5_4" name="cuw_co_5_4" group="General" default="`${(cuw_xD5 &gt;= 800) ? cuw_co_5_3 : cuw_p5y4}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_6_0" name="cuw_co_6_0" group="General" default="`${(cuw_b5 &gt;= 800) ? cuw_co_5_4 : cuw_p6y0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_6_1" name="cuw_co_6_1" group="General" default="`${(cuw_xA6 &gt;= 800) ? cuw_co_6_0 : cuw_p6y1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_6_2" name="cuw_co_6_2" group="General" default="`${(cuw_xB6 &gt;= 800) ? cuw_co_6_1 : cuw_p6y2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_6_a" name="cuw_co_6_a" group="General" default="`${(cuw_rx11 &gt;= 800) ? cuw_co_6_2 : cuw_p6ya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_6_3" name="cuw_co_6_3" group="General" default="`${(cuw_xC6 &gt;= 800) ? cuw_co_6_a : cuw_p6y3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_6_4" name="cuw_co_6_4" group="General" default="`${(cuw_xD6 &gt;= 800) ? cuw_co_6_3 : cuw_p6y4}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_7_0" name="cuw_co_7_0" group="General" default="`${(cuw_b6 &gt;= 800) ? cuw_co_6_4 : cuw_p7y0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_7_1" name="cuw_co_7_1" group="General" default="`${(cuw_xA7 &gt;= 800) ? cuw_co_7_0 : cuw_p7y1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_7_2" name="cuw_co_7_2" group="General" default="`${(cuw_xB7 &gt;= 800) ? cuw_co_7_1 : cuw_p7y2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_7_a" name="cuw_co_7_a" group="General" default="`${(cuw_rx13 &gt;= 800) ? cuw_co_7_2 : cuw_p7ya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_7_3" name="cuw_co_7_3" group="General" default="`${(cuw_xC7 &gt;= 800) ? cuw_co_7_a : cuw_p7y3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_7_4" name="cuw_co_7_4" group="General" default="`${(cuw_xD7 &gt;= 800) ? cuw_co_7_3 : cuw_p7y4}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_8_0" name="cuw_co_8_0" group="General" default="`${(cuw_b7 &gt;= 800) ? cuw_co_7_4 : cuw_p8y0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_8_1" name="cuw_co_8_1" group="General" default="`${(cuw_xA8 &gt;= 800) ? cuw_co_8_0 : cuw_p8y1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_8_2" name="cuw_co_8_2" group="General" default="`${(cuw_xB8 &gt;= 800) ? cuw_co_8_1 : cuw_p8y2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_8_a" name="cuw_co_8_a" group="General" default="`${(cuw_rx15 &gt;= 800) ? cuw_co_8_2 : cuw_p8ya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_8_3" name="cuw_co_8_3" group="General" default="`${(cuw_xC8 &gt;= 800) ? cuw_co_8_a : cuw_p8y3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_co_8_4" name="cuw_co_8_4" group="General" default="`${(cuw_xD8 &gt;= 800) ? cuw_co_8_3 : cuw_p8y4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_4_1" name="cuw_co_4_1" group="General" default="`${(cuw_xA4_Os &gt;= 800) ? cuw_co_4_0 : cuw_p4y1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_4_2" name="cuw_co_4_2" group="General" default="`${(cuw_xB4_Os &gt;= 800) ? cuw_co_4_1 : cuw_p4y2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_4_a" name="cuw_co_4_a" group="General" default="`${(cuw_rx7_Os &gt;= 800) ? cuw_co_4_2 : cuw_p4ya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_4_3" name="cuw_co_4_3" group="General" default="`${(cuw_xC4_Os &gt;= 800) ? cuw_co_4_a : cuw_p4y3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_4_4" name="cuw_co_4_4" group="General" default="`${(cuw_xD4_Os &gt;= 800) ? cuw_co_4_3 : cuw_p4y4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_5_0" name="cuw_co_5_0" group="General" default="`${(cuw_b4_Os &gt;= 800) ? cuw_co_4_4 : cuw_p5y0}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_5_1" name="cuw_co_5_1" group="General" default="`${(cuw_xA5_Os &gt;= 800) ? cuw_co_5_0 : cuw_p5y1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_5_2" name="cuw_co_5_2" group="General" default="`${(cuw_xB5_Os &gt;= 800) ? cuw_co_5_1 : cuw_p5y2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_5_a" name="cuw_co_5_a" group="General" default="`${(cuw_rx9_Os &gt;= 800) ? cuw_co_5_2 : cuw_p5ya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_5_3" name="cuw_co_5_3" group="General" default="`${(cuw_xC5_Os &gt;= 800) ? cuw_co_5_a : cuw_p5y3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_5_4" name="cuw_co_5_4" group="General" default="`${(cuw_xD5_Os &gt;= 800) ? cuw_co_5_3 : cuw_p5y4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_6_0" name="cuw_co_6_0" group="General" default="`${(cuw_b5_Os &gt;= 800) ? cuw_co_5_4 : cuw_p6y0}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_6_1" name="cuw_co_6_1" group="General" default="`${(cuw_xA6_Os &gt;= 800) ? cuw_co_6_0 : cuw_p6y1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_6_2" name="cuw_co_6_2" group="General" default="`${(cuw_xB6_Os &gt;= 800) ? cuw_co_6_1 : cuw_p6y2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_6_a" name="cuw_co_6_a" group="General" default="`${(cuw_rx11_Os &gt;= 800) ? cuw_co_6_2 : cuw_p6ya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_6_3" name="cuw_co_6_3" group="General" default="`${(cuw_xC6_Os &gt;= 800) ? cuw_co_6_a : cuw_p6y3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_6_4" name="cuw_co_6_4" group="General" default="`${(cuw_xD6_Os &gt;= 800) ? cuw_co_6_3 : cuw_p6y4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_7_0" name="cuw_co_7_0" group="General" default="`${(cuw_b6_Os &gt;= 800) ? cuw_co_6_4 : cuw_p7y0}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_7_1" name="cuw_co_7_1" group="General" default="`${(cuw_xA7_Os &gt;= 800) ? cuw_co_7_0 : cuw_p7y1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_7_2" name="cuw_co_7_2" group="General" default="`${(cuw_xB7_Os &gt;= 800) ? cuw_co_7_1 : cuw_p7y2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_7_a" name="cuw_co_7_a" group="General" default="`${(cuw_rx13_Os &gt;= 800) ? cuw_co_7_2 : cuw_p7ya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_7_3" name="cuw_co_7_3" group="General" default="`${(cuw_xC7_Os &gt;= 800) ? cuw_co_7_a : cuw_p7y3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_7_4" name="cuw_co_7_4" group="General" default="`${(cuw_xD7_Os &gt;= 800) ? cuw_co_7_3 : cuw_p7y4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_8_0" name="cuw_co_8_0" group="General" default="`${(cuw_b7_Os &gt;= 800) ? cuw_co_7_4 : cuw_p8y0}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_8_1" name="cuw_co_8_1" group="General" default="`${(cuw_xA8_Os &gt;= 800) ? cuw_co_8_0 : cuw_p8y1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_8_2" name="cuw_co_8_2" group="General" default="`${(cuw_xB8_Os &gt;= 800) ? cuw_co_8_1 : cuw_p8y2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_8_a" name="cuw_co_8_a" group="General" default="`${(cuw_rx15_Os &gt;= 800) ? cuw_co_8_2 : cuw_p8ya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_8_3" name="cuw_co_8_3" group="General" default="`${(cuw_xC8_Os &gt;= 800) ? cuw_co_8_a : cuw_p8y3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_co_8_4" name="cuw_co_8_4" group="General" default="`${(cuw_xD8_Os &gt;= 800) ? cuw_co_8_3 : cuw_p8y4}`" visible="false" editable="false" desc="" />
     <ParamString id="cuw_cn_4_0" name="cuw_cn_4_0" group="General" default="`${(cuw_b3_C &gt;= 800) ? ((cuw_b3C_raw &gt; 800) ? cuw_p3ny4 : cuw_p4ny0) : cuw_p4ny0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_4_1" name="cuw_cn_4_1" group="General" default="`${(cuw_xA4 &gt;= 800) ? cuw_cn_4_0 : cuw_p4ny1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_4_2" name="cuw_cn_4_2" group="General" default="`${(cuw_xB4 &gt;= 800) ? cuw_cn_4_1 : cuw_p4ny2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_4_a" name="cuw_cn_4_a" group="General" default="`${(cuw_rx7 &gt;= 800) ? cuw_cn_4_2 : cuw_p4nya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_4_3" name="cuw_cn_4_3" group="General" default="`${(cuw_xC4 &gt;= 800) ? cuw_cn_4_a : cuw_p4ny3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_4_4" name="cuw_cn_4_4" group="General" default="`${(cuw_xD4 &gt;= 800) ? cuw_cn_4_3 : cuw_p4ny4}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_5_0" name="cuw_cn_5_0" group="General" default="`${(cuw_b4 &gt;= 800) ? cuw_cn_4_4 : cuw_p5ny0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_5_1" name="cuw_cn_5_1" group="General" default="`${(cuw_xA5 &gt;= 800) ? cuw_cn_5_0 : cuw_p5ny1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_5_2" name="cuw_cn_5_2" group="General" default="`${(cuw_xB5 &gt;= 800) ? cuw_cn_5_1 : cuw_p5ny2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_5_a" name="cuw_cn_5_a" group="General" default="`${(cuw_rx9 &gt;= 800) ? cuw_cn_5_2 : cuw_p5nya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_5_3" name="cuw_cn_5_3" group="General" default="`${(cuw_xC5 &gt;= 800) ? cuw_cn_5_a : cuw_p5ny3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_5_4" name="cuw_cn_5_4" group="General" default="`${(cuw_xD5 &gt;= 800) ? cuw_cn_5_3 : cuw_p5ny4}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_6_0" name="cuw_cn_6_0" group="General" default="`${(cuw_b5 &gt;= 800) ? cuw_cn_5_4 : cuw_p6ny0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_6_1" name="cuw_cn_6_1" group="General" default="`${(cuw_xA6 &gt;= 800) ? cuw_cn_6_0 : cuw_p6ny1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_6_2" name="cuw_cn_6_2" group="General" default="`${(cuw_xB6 &gt;= 800) ? cuw_cn_6_1 : cuw_p6ny2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_6_a" name="cuw_cn_6_a" group="General" default="`${(cuw_rx11 &gt;= 800) ? cuw_cn_6_2 : cuw_p6nya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_6_3" name="cuw_cn_6_3" group="General" default="`${(cuw_xC6 &gt;= 800) ? cuw_cn_6_a : cuw_p6ny3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_6_4" name="cuw_cn_6_4" group="General" default="`${(cuw_xD6 &gt;= 800) ? cuw_cn_6_3 : cuw_p6ny4}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_7_0" name="cuw_cn_7_0" group="General" default="`${(cuw_b6 &gt;= 800) ? cuw_cn_6_4 : cuw_p7ny0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_7_1" name="cuw_cn_7_1" group="General" default="`${(cuw_xA7 &gt;= 800) ? cuw_cn_7_0 : cuw_p7ny1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_7_2" name="cuw_cn_7_2" group="General" default="`${(cuw_xB7 &gt;= 800) ? cuw_cn_7_1 : cuw_p7ny2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_7_a" name="cuw_cn_7_a" group="General" default="`${(cuw_rx13 &gt;= 800) ? cuw_cn_7_2 : cuw_p7nya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_7_3" name="cuw_cn_7_3" group="General" default="`${(cuw_xC7 &gt;= 800) ? cuw_cn_7_a : cuw_p7ny3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_7_4" name="cuw_cn_7_4" group="General" default="`${(cuw_xD7 &gt;= 800) ? cuw_cn_7_3 : cuw_p7ny4}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_8_0" name="cuw_cn_8_0" group="General" default="`${(cuw_b7 &gt;= 800) ? cuw_cn_7_4 : cuw_p8ny0}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_8_1" name="cuw_cn_8_1" group="General" default="`${(cuw_xA8 &gt;= 800) ? cuw_cn_8_0 : cuw_p8ny1}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_8_2" name="cuw_cn_8_2" group="General" default="`${(cuw_xB8 &gt;= 800) ? cuw_cn_8_1 : cuw_p8ny2}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_8_a" name="cuw_cn_8_a" group="General" default="`${(cuw_rx15 &gt;= 800) ? cuw_cn_8_2 : cuw_p8nya}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_8_3" name="cuw_cn_8_3" group="General" default="`${(cuw_xC8 &gt;= 800) ? cuw_cn_8_a : cuw_p8ny3}`" visible="false" editable="false" desc="" />
-    <ParamString id="cuw_cn_8_4" name="cuw_cn_8_4" group="General" default="`${(cuw_xD8 &gt;= 800) ? cuw_cn_8_3 : cuw_p8ny4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_4_1" name="cuw_cn_4_1" group="General" default="`${(cuw_xA4_Cs &gt;= 800) ? cuw_cn_4_0 : cuw_p4ny1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_4_2" name="cuw_cn_4_2" group="General" default="`${(cuw_xB4_Cs &gt;= 800) ? cuw_cn_4_1 : cuw_p4ny2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_4_a" name="cuw_cn_4_a" group="General" default="`${(cuw_rx7_Cs &gt;= 800) ? cuw_cn_4_2 : cuw_p4nya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_4_3" name="cuw_cn_4_3" group="General" default="`${(cuw_xC4_Cs &gt;= 800) ? cuw_cn_4_a : cuw_p4ny3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_4_4" name="cuw_cn_4_4" group="General" default="`${(cuw_xD4_Cs &gt;= 800) ? cuw_cn_4_3 : cuw_p4ny4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_5_0" name="cuw_cn_5_0" group="General" default="`${(cuw_b4_Cs &gt;= 800) ? cuw_cn_4_4 : cuw_p5ny0}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_5_1" name="cuw_cn_5_1" group="General" default="`${(cuw_xA5_Cs &gt;= 800) ? cuw_cn_5_0 : cuw_p5ny1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_5_2" name="cuw_cn_5_2" group="General" default="`${(cuw_xB5_Cs &gt;= 800) ? cuw_cn_5_1 : cuw_p5ny2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_5_a" name="cuw_cn_5_a" group="General" default="`${(cuw_rx9_Cs &gt;= 800) ? cuw_cn_5_2 : cuw_p5nya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_5_3" name="cuw_cn_5_3" group="General" default="`${(cuw_xC5_Cs &gt;= 800) ? cuw_cn_5_a : cuw_p5ny3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_5_4" name="cuw_cn_5_4" group="General" default="`${(cuw_xD5_Cs &gt;= 800) ? cuw_cn_5_3 : cuw_p5ny4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_6_0" name="cuw_cn_6_0" group="General" default="`${(cuw_b5_Cs &gt;= 800) ? cuw_cn_5_4 : cuw_p6ny0}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_6_1" name="cuw_cn_6_1" group="General" default="`${(cuw_xA6_Cs &gt;= 800) ? cuw_cn_6_0 : cuw_p6ny1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_6_2" name="cuw_cn_6_2" group="General" default="`${(cuw_xB6_Cs &gt;= 800) ? cuw_cn_6_1 : cuw_p6ny2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_6_a" name="cuw_cn_6_a" group="General" default="`${(cuw_rx11_Cs &gt;= 800) ? cuw_cn_6_2 : cuw_p6nya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_6_3" name="cuw_cn_6_3" group="General" default="`${(cuw_xC6_Cs &gt;= 800) ? cuw_cn_6_a : cuw_p6ny3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_6_4" name="cuw_cn_6_4" group="General" default="`${(cuw_xD6_Cs &gt;= 800) ? cuw_cn_6_3 : cuw_p6ny4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_7_0" name="cuw_cn_7_0" group="General" default="`${(cuw_b6_Cs &gt;= 800) ? cuw_cn_6_4 : cuw_p7ny0}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_7_1" name="cuw_cn_7_1" group="General" default="`${(cuw_xA7_Cs &gt;= 800) ? cuw_cn_7_0 : cuw_p7ny1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_7_2" name="cuw_cn_7_2" group="General" default="`${(cuw_xB7_Cs &gt;= 800) ? cuw_cn_7_1 : cuw_p7ny2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_7_a" name="cuw_cn_7_a" group="General" default="`${(cuw_rx13_Cs &gt;= 800) ? cuw_cn_7_2 : cuw_p7nya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_7_3" name="cuw_cn_7_3" group="General" default="`${(cuw_xC7_Cs &gt;= 800) ? cuw_cn_7_a : cuw_p7ny3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_7_4" name="cuw_cn_7_4" group="General" default="`${(cuw_xD7_Cs &gt;= 800) ? cuw_cn_7_3 : cuw_p7ny4}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_8_0" name="cuw_cn_8_0" group="General" default="`${(cuw_b7_Cs &gt;= 800) ? cuw_cn_7_4 : cuw_p8ny0}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_8_1" name="cuw_cn_8_1" group="General" default="`${(cuw_xA8_Cs &gt;= 800) ? cuw_cn_8_0 : cuw_p8ny1}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_8_2" name="cuw_cn_8_2" group="General" default="`${(cuw_xB8_Cs &gt;= 800) ? cuw_cn_8_1 : cuw_p8ny2}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_8_a" name="cuw_cn_8_a" group="General" default="`${(cuw_rx15_Cs &gt;= 800) ? cuw_cn_8_2 : cuw_p8nya}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_8_3" name="cuw_cn_8_3" group="General" default="`${(cuw_xC8_Cs &gt;= 800) ? cuw_cn_8_a : cuw_p8ny3}`" visible="false" editable="false" desc="" />
+    <ParamString id="cuw_cn_8_4" name="cuw_cn_8_4" group="General" default="`${(cuw_xD8_Cs &gt;= 800) ? cuw_cn_8_3 : cuw_p8ny4}`" visible="false" editable="false" desc="" />
 
     <!-- ============== Zero-width pulse (0-time peak) suppression for line_out / line_compl_out periods 1..3 ==============
          In dead-time mode an output's ACTIVATING (rising) edge is delayed by its dead time (cuw_st*s/cuw_x*_Os/_Cs
@@ -3490,11 +3513,31 @@
     <!-- Dynamic triangle scaling with flexible reference for proportional visualization -->
     <ParamString id="max_period" name="max_period" group="General" default="`${EnablePeriodSwap ? ((Period0 > Period1) ? Period0 : Period1) : Period0}`" visible="false" editable="false" desc="" />
 
-    <!-- Error message visibility: show when any Period exceeds pCntWidthMax -->
-    <ParamString id="ERROR_MESSAGE_OPACITY" name="ERROR_MESSAGE_OPACITY" group="General" default="`${(Period0 > pCntWidthMax || (EnablePeriodSwap &amp;&amp; Period1 > pCntWidthMax)) ? 1 : 0}`" visible="false" editable="false" desc="" />
-
-    <!-- Compare error message visibility: show when Compare exceeds pCntWidthMax, only check Compare1 and Compare3 when their respective swap is enabled -->
-    <ParamString id="COMPARE_ERROR_OPACITY" name="COMPARE_ERROR_OPACITY" group="General" default="`${(Compare0 > pCntWidthMax || (EnableCompare0Swap &amp;&amp; Compare1 > pCntWidthMax) || Compare2 > pCntWidthMax || (EnableCompare1Swap &amp;&amp; Compare3 > pCntWidthMax)) ? 1 : 0}`" visible="false" editable="false" desc="" />
+    <!-- Visualization validation overlay: mirrors the ERROR-level compare-vs-period DRCs so the diagram is masked with the reason when a value it draws is invalid (Period/Compare ranges are already bounded by pCntWidthMax in their ParamRange). -->
+    <ParamBool id="pVizErrC0"  name="pVizErrC0"  group="Internal" default="`${pPwmNePrs &amp;&amp; pAlignAsymmOrCenter &amp;&amp; (pC0GtP0 || (EnablePeriodSwap &amp;&amp; pNEnCOrAssymAndC0GtP1))}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pVizErrC0B" name="pVizErrC0B" group="Internal" default="`${pAlignAsymmOrCenter &amp;&amp; ((pEnCAndNEnP &amp;&amp; pC1GtP0) || (pNePrsAndEnCAndEnP &amp;&amp; (pC1GtP1 || pC1GtP0)))}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pVizErrC1"  name="pVizErrC1"  group="Internal" default="`${pAlignAsymmOrCenter &amp;&amp; pCntCC1 &amp;&amp; pPwmNePrs &amp;&amp; (pC2GtP0 || (EnablePeriodSwap &amp;&amp; ((!EnableCompare1Swap) || pAlignAsymm) &amp;&amp; pC2GtP1))}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pVizErrC1B" name="pVizErrC1B" group="Internal" default="`${pAlignAsymmOrCenter &amp;&amp; pCntCC1 &amp;&amp; pPwmNePrs &amp;&amp; ((EnableCompare1Swap &amp;&amp; ((!EnablePeriodSwap) || (EnablePeriodSwap &amp;&amp; pAlignAsymm)) &amp;&amp; pC3GtP0) || (EnablePeriodSwap &amp;&amp; pC3GtP1))}`" visible="false" editable="false" desc="" />
+    <!-- Dead-time gaps overrun (corrupt) the diagram when they exceed the period of the row they are drawn in: row 0 uses Period0, row 1 uses the effective buffered period. -->
+    <ParamRange id="pDtRow2Period" name="pDtRow2Period" group="Internal" default="`${pPeriodSwapEff ? Period1 : Period0}`" min="0" max="`${pCntWidthMax}`" resolution="1" visible="false" editable="false" desc="" />
+    <ParamBool id="pVizErrDt"   name="pVizErrDt"   group="Internal" default="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; ((DeadClocks > Period0) || ((!pDtBuffP2Applies) &amp;&amp; (DeadClocks > pDtRow2Period)))}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pVizErrDtN"  name="pVizErrDtN"  group="Internal" default="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; pCntAMC &amp;&amp; ((DeadClocks_compl > Period0) || ((!pDtBuffP2Applies) &amp;&amp; (DeadClocks_compl > pDtRow2Period)))}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pVizErrDtB"  name="pVizErrDtB"  group="Internal" default="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; pDtBuffP2Applies &amp;&amp; (DeadClocksBuff > pDtRow2Period)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pVizErrDtBN" name="pVizErrDtBN" group="Internal" default="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; pDtBuffP2Applies &amp;&amp; pCntAMC &amp;&amp; (DeadClocksBuff_compl > pDtRow2Period)}`" visible="false" editable="false" desc="" />
+    <!-- Per-parameter range-limit checks: a stored value can exceed its (dynamic) ParamRange max when a limit shrinks - e.g. the dead-time max drops 65535 -> 255 when AMC is turned off - which corrupts the diagram just like an out-of-width period. -->
+    <ParamRange id="pDtMax" name="pDtMax" group="Internal" default="`${pCntAMC ? 65535 : 255}`" min="0" max="65535" resolution="1" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimPer0" name="pLimPer0" group="Internal" default="`${pPwmNePrs &amp;&amp; (Period0 > pCntWidthMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimPer1" name="pLimPer1" group="Internal" default="`${pPwmNePrs &amp;&amp; EnablePeriodSwap &amp;&amp; (Period1 > pCntWidthMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimCmp0" name="pLimCmp0" group="Internal" default="`${pPwmNePrs &amp;&amp; (Compare0 > pCntWidthMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimCmp1" name="pLimCmp1" group="Internal" default="`${pPwmNePrs &amp;&amp; EnableCompare0Swap &amp;&amp; (Compare1 > pCntWidthMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimCmp2" name="pLimCmp2" group="Internal" default="`${pPwmNePrs &amp;&amp; pCntCC1 &amp;&amp; (Compare2 > pCntWidthMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimCmp3" name="pLimCmp3" group="Internal" default="`${pPwmNePrs &amp;&amp; pCntCC1 &amp;&amp; EnableCompare1Swap &amp;&amp; (Compare3 > pCntWidthMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimDt0"  name="pLimDt0"  group="Internal" default="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; (DeadClocks > pDtMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimDt0N" name="pLimDt0N" group="Internal" default="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; pCntAMC &amp;&amp; (DeadClocks_compl > pDtMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimDtB"  name="pLimDtB"  group="Internal" default="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; (DeadClocksBuff > pDtMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pLimDtBN" name="pLimDtBN" group="Internal" default="`${(PwmMode eq CY_TCPWM_PWM_MODE_DEADTIME) &amp;&amp; pCntAMC &amp;&amp; (DeadClocksBuff_compl > pDtMax)}`" visible="false" editable="false" desc="" />
+    <ParamBool id="pVizError" name="pVizError" group="Internal" default="`${pLimPer0 || pLimPer1 || pLimCmp0 || pLimCmp1 || pLimCmp2 || pLimCmp3 || pLimDt0 || pLimDt0N || pLimDtB || pLimDtBN || pVizErrC0 || pVizErrC0B || pVizErrC1 || pVizErrC1B || pVizErrDt || pVizErrDtN || pVizErrDtB || pVizErrDtBN}`" visible="false" editable="false" desc="" />
+    <ParamString id="pVizErrReason" name="pVizErrReason" group="Internal" default="`${pLimPer0 ? &quot;Period value exceeds maximum counter width&quot; : pLimPer1 ? &quot;Period Buff value exceeds maximum counter width&quot; : pLimCmp0 ? &quot;Compare 0 value exceeds maximum counter width&quot; : pLimCmp1 ? &quot;Compare 0 Buff value exceeds maximum counter width&quot; : pLimCmp2 ? &quot;Compare 1 value exceeds maximum counter width&quot; : pLimCmp3 ? &quot;Compare 1 Buff value exceeds maximum counter width&quot; : pLimDt0 ? &quot;Line Out DT Clocks value exceeds maximum dead time&quot; : pLimDt0N ? &quot;Line Compl DT Clocks value exceeds maximum dead time&quot; : pLimDtB ? &quot;Line Out DT Clocks Buff value exceeds maximum dead time&quot; : pLimDtBN ? &quot;Line Compl DT Clocks Buff value exceeds maximum dead time&quot; : pVizErrC0 ? &quot;Compare 0 value must be less than or equal to Period&quot; : pVizErrC0B ? &quot;Compare 0 Buff value must be less than or equal to Period&quot; : pVizErrC1 ? &quot;Compare 1 value must be less than or equal to Period&quot; : pVizErrC1B ? &quot;Compare 1 Buff value must be less than or equal to Period&quot; : pVizErrDt ? &quot;Line Out DT Clocks value must be less than or equal to Period&quot; : pVizErrDtN ? &quot;Line Compl DT Clocks value must be less than or equal to Period&quot; : pVizErrDtB ? &quot;Line Out DT Clocks Buff value must be less than or equal to Period&quot; : pVizErrDtBN ? &quot;Line Compl DT Clocks Buff value must be less than or equal to Period&quot; : &quot;&quot;}`" visible="false" editable="false" desc="" />
 
     <!-- ================================================================================================ -->
     <!-- END OF SVG VISUALIZATION VARIABLES -->
@@ -3540,6 +3583,10 @@
 
       <!-- CC1 related elements only shown when the counter supports CC1 -->
       <Substitution name="SHOW_CC1" value="`${pCntCC1 ? 1.0 : 0.0}`" />
+
+      <!-- Validation error overlay: masks the whole diagram with the reason when a drawn value is invalid -->
+      <Substitution name="ERROR_OVERLAY_OPACITY" value="`${pVizError ? 1 : 0}`" />
+      <Substitution name="ERROR_REASON"          value="`${pVizErrReason}`" />
 
       <!-- Graph title: reflects the selected PWM Configurations (PwmAlignment) choice, e.g.
            "PWM Signal Configuration - Left Aligned". The text after the dash matches the Entry
@@ -4707,8 +4754,8 @@
 
       <!-- ===== Header labels ===== -->
       <Substitution name="P1_PERIOD_VAL" value="`${Period0}`" />
-      <Substitution name="P2_NAME"       value="`${EnablePeriodSwap ? &quot;Period Buffered&quot; : &quot;Period&quot;}`" />
-      <Substitution name="P2_PERIOD_VAL" value="`${EnablePeriodSwap ? Period1 : Period0}`" />
+      <Substitution name="P2_NAME"       value="`${pPeriodSwapEff ? &quot;Period Buffered&quot; : &quot;Period&quot;}`" />
+      <Substitution name="P2_PERIOD_VAL" value="`${pPeriodSwapEff ? Period1 : Period0}`" />
       <Substitution name="AMC_NOTE"      value="`${pCntAMC ? &quot;AMC: line_out and line_compl have independent dead time&quot; : &quot;line_out dead time applies to both outputs&quot;}`" />
       <!-- One Shot: the counter runs a single period, so only the first period is meaningful -
            hide the second (buffered) period row and word the title/subtitle accordingly. -->
@@ -4718,6 +4765,10 @@
       <Substitution name="DT_P0_CMPL"    value="`${pCntAMC ? DeadClocks_compl : DeadClocks}`" />
       <Substitution name="DT_P1_OUT"     value="`${pDtP2}`" />
       <Substitution name="DT_P1_CMPL"    value="`${pCntAMC ? pDtP2Compl : pDtP2}`" />
+
+      <!-- Validation error overlay: masks the whole diagram with the reason when a drawn value is invalid -->
+      <Substitution name="ERROR_OVERLAY_OPACITY" value="`${pVizError ? 1 : 0}`" />
+      <Substitution name="ERROR_REASON"          value="`${pVizErrReason}`" />
 
       <!-- ===== Period 0 (top): line_out vertex X (dead-time shifted, _O), remapped ===== -->
       <Substitution name="R0_OA" value="`${min(770, max(70, 70 + (cuw_xA1_Os - 80) * dtc_s0))}`" />
@@ -4905,14 +4956,28 @@
       <Substitution name="IFX_COLOR_BLACK"    value="#1D1D1D" />
       <Substitution name="IFX_COLOR_GRAY"     value="#808080" />
       <Substitution name="IFX_COLOR_DT_OUT"   value="#D32F2F" />
-      <Substitution name="IFX_COLOR_DT_COMPL" value="#2E7D32" />
+      <!-- No AMC: one 8-bit dead time drives both outputs, so the compl brackets match line_out (red). -->
+      <Substitution name="IFX_COLOR_DT_COMPL" value="`${pCntAMC ? &quot;#2E7D32&quot; : &quot;#D32F2F&quot;}`" />
 
       <!-- Period 1 dead-time labels: buffered ("DT_BUFF"/"DT_BUFF_N") only when
            the buffered dead time actually applies (Swapping Enable OFF, shadow
            copy). With Swapping Enable ON the DT buffer has no effect, so Period 1
            uses the active dead time and the tags stay plain "DT"/"DT_N". -->
       <Substitution name="R1_LBL_OUT"  value="`${pDtBuffP2Applies ? &quot;DT_BUFF&quot; : &quot;DT&quot;}`" />
-      <Substitution name="R1_LBL_CMPL" value="`${pDtBuffP2Applies ? &quot;DT_BUFF_N&quot; : &quot;DT_N&quot;}`" />
+      <!-- No AMC: compl label mirrors line_out (drop the "_N" complement suffix). -->
+      <Substitution name="R0_LBL_CMPL" value="`${pCntAMC ? &quot;DT_N&quot; : &quot;DT&quot;}`" />
+      <Substitution name="R1_LBL_CMPL" value="`${pCntAMC ? (pDtBuffP2Applies ? &quot;DT_BUFF_N&quot; : &quot;DT_N&quot;) : (pDtBuffP2Applies ? &quot;DT_BUFF&quot; : &quot;DT&quot;)}`" />
+      <!-- Period 0 apex + down-leg dead-time labels. In "Up/Down - TC on OVF and UNF"
+           (UP_DOWN_2, cuw_asym) the first terminal count is the OVERFLOW at the apex,
+           which falls INSIDE the first displayed period, so the dead time drawn from the
+           apex onward (vertices R,C,D,E) already uses the BUFFERED value swapped in at
+           that first TC - label it "DT_BUFF"/"DT_BUFF_N" (only when the DT buffer really
+           applies, pDtBuffP2Applies). The count-start and up-leg brackets (DTW,A,B) are
+           BEFORE the first overflow, so they keep the active "DT"/"DT_N". Every other
+           count mode has its first TC at the period boundary, so R0_LBL_*_DN collapses to
+           the same active label as the up-leg (rendered output unchanged). -->
+      <Substitution name="R0_LBL_OUT_DN"  value="`${(cuw_asym &amp;&amp; pDtBuffP2Applies) ? &quot;DT_BUFF&quot; : &quot;DT&quot;}`" />
+      <Substitution name="R0_LBL_CMPL_DN" value="`${(cuw_asym &amp;&amp; pDtBuffP2Applies) ? (pCntAMC ? &quot;DT_BUFF_N&quot; : &quot;DT_BUFF&quot;) : (pCntAMC ? &quot;DT_N&quot; : &quot;DT&quot;)}`" />
     </ParamImage>
   </Parameters>
 

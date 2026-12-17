@@ -91,10 +91,6 @@
 extern "C" {
 #endif
 
-CY_MISRA_DEVIATE_BLOCK_START('MISRA C-2012 Rule 10.8', 8, \
-'Intentional typecast from uint32_t to int32_t.')
-CY_MISRA_DEVIATE_BLOCK_START('MISRA C-2012 Rule 10.1', 10, \
-'Intentional use of unsigned type with the operator >>.')
 
 /**
 * \addtogroup group_cordic_macros
@@ -131,23 +127,23 @@ CY_MISRA_DEVIATE_BLOCK_START('MISRA C-2012 Rule 10.1', 10, \
 /** In circular function, |angle_in_radians| is less than or equal to integer value representing 1.74 radians;
 The 1.74 angle in radians is mapped to the integer value(4646111) using: ((angle * ((2^23)/pi)) << 8)
 */
-#define CY_CORDIC_IS_CIRCULAR_ROTATION_ANGLE_VALID(angle)              (((-(4646111)) <= (angle >> 8)) && \
-                                                                       ((angle >> 8) <= (4646111)))
+#define CY_CORDIC_IS_CIRCULAR_ROTATION_ANGLE_VALID(angle)              ((((-(4646111)) * 256) <= (angle)) && \
+                                                                       ((angle) <= (((4646111) * 256) + 255)))
 
 /** Angle range for Tangent operation [(-2^23) / 2, (2^23 - 1) / 2] */
-#define CY_CORDIC_IS_TAN_ANGLE_VALID(angle)              (((-(1 << 23) / 2) <= (angle >> 8)) && \
-                                                           ((angle >> 8) <= (((1 << 23) - 1) / 2)))
+#define CY_CORDIC_IS_TAN_ANGLE_VALID(angle)              ((((-(4194304)) * 256) <= (angle)) && \
+                                                           ((angle) <= (((4194303) * 256) + 255)))
 
 /** In hyperbolic function, |angle_in_radians| is less than or equal to integer value representing 1.11 radians;
 The 1.11 angle in radians is mapped to the integer value(2963898) using: ((angle * ((2^23)/pi)) << 8)
 */
-#define CY_CORDIC_IS_HYPERBOLIC_ROTATION_ANGLE_VALID(angle)              (((-(2963898)) <= (angle >> 8)) && \
-                                                                       ((angle >> 8) <= (2963898)))
+#define CY_CORDIC_IS_HYPERBOLIC_ROTATION_ANGLE_VALID(angle)              ((((-(2963898)) * 256) <= (angle)) && \
+                                                                       ((angle) <= (((2963898) * 256) + 255)))
 
 
 /** Is input within the range [(-2^23), (2^23 - 1)] for vectoring mode operations */
-#define CY_CORDIC_IS_INPUT_VALID(x)              (((-(1 << 23)) <= (x)) && \
-                                                       ((x) <= ((1 << 23) - 1)))
+#define CY_CORDIC_IS_INPUT_VALID(x)              (((-(8388608)) <= (x)) && \
+                                                       ((x) <= ((8388607))))
 
 /** Number of cordic iterations */
 #define CY_CORDIC_NUMBER_OF_ITERATIONS         (7U)
@@ -1394,10 +1390,22 @@ __STATIC_INLINE CY_CORDIC_Q31_t Cy_CORDIC_GetSinResult(MXCORDIC_Type *base)
 }
 
 
+/* Performs a bit-identical arithmetic (sign-preserving) right shift on an
+ * essentially-unsigned operand to satisfy MISRA C Rule 10.1; the signed result
+ * is cast from a plain variable so Rule 10.8 is also satisfied. */
+__STATIC_INLINE int32_t Cy_CORDIC_ArithShiftRight(int32_t value, uint32_t shift)
+{
+    uint32_t raw = (uint32_t)value;
+    uint32_t mag = (0UL != (raw & 0x80000000UL)) ? (~((~raw) >> shift)) : (raw >> shift);
+    return (int32_t)mag;
+}
+
+
 __STATIC_INLINE CY_CORDIC_20Q11_t Cy_CORDIC_GetTanResult(MXCORDIC_Type *base)
 {
-    return (CY_CORDIC_20Q11_t)((((CY_CORDIC_Q31_t)MXCORDIC_CORRY(base)) >> ((int32_t)MXCORDIC_CORRY_RESULT_Pos)) /
-                (((CY_CORDIC_Q31_t)MXCORDIC_CORRX(base)) >> ((int32_t)MXCORDIC_CORRX_RESULT_Pos) >> 11UL));
+    int32_t magY = Cy_CORDIC_ArithShiftRight((int32_t)MXCORDIC_CORRY(base), MXCORDIC_CORRY_RESULT_Pos);
+    int32_t magX = Cy_CORDIC_ArithShiftRight((int32_t)MXCORDIC_CORRX(base), MXCORDIC_CORRX_RESULT_Pos + 11U);
+    return (CY_CORDIC_20Q11_t)(magY / magX);
 }
 
 
@@ -1422,8 +1430,9 @@ __STATIC_INLINE CY_CORDIC_1Q30_t Cy_CORDIC_GetSinhResult(MXCORDIC_Type *base)
 
 __STATIC_INLINE CY_CORDIC_20Q11_t Cy_CORDIC_GetTanhResult(MXCORDIC_Type *base)
 {
-    return (CY_CORDIC_20Q11_t)((((CY_CORDIC_Q31_t)MXCORDIC_CORRY(base)) >> ((int32_t)MXCORDIC_CORRY_RESULT_Pos)) /
-             (((CY_CORDIC_Q31_t)MXCORDIC_CORRX(base)) >> ((int32_t)MXCORDIC_CORRX_RESULT_Pos) >> 11UL));
+    int32_t magY = Cy_CORDIC_ArithShiftRight((int32_t)MXCORDIC_CORRY(base), MXCORDIC_CORRY_RESULT_Pos);
+    int32_t magX = Cy_CORDIC_ArithShiftRight((int32_t)MXCORDIC_CORRX(base), MXCORDIC_CORRX_RESULT_Pos + 11U);
+    return (CY_CORDIC_20Q11_t)(magY / magX);
 }
 
 
@@ -1449,17 +1458,15 @@ __STATIC_INLINE void Cy_CORDIC_ParkTransformNB(MXCORDIC_Type *base, CY_CORDIC_Q3
 }
 
 
-CY_MISRA_DEVIATE_BLOCK_START('MISRA C-2012 Rule 10.3', 2, \'Intentional typecast from uint32_t to int32_t.')
 __STATIC_INLINE void Cy_CORDIC_GetParkResult(MXCORDIC_Type *base, cy_stc_cordic_parkTransform_result_t *ptr)
 {
     /* Input parameters verification */
     CY_ASSERT_L1(CY_IS_BASE_VALID(base));
     CY_ASSERT_L1(CY_IS_BASE_VALID(ptr));
 
-    ptr->parkTransformIq = CY_CORDIC_MPS_CORRECTION_FACTOR * (((int32_t)MXCORDIC_CORRX(base)) >> MXCORDIC_CORRX_RESULT_Pos);
-    ptr->parkTransformId = CY_CORDIC_MPS_CORRECTION_FACTOR * (((int32_t)MXCORDIC_CORRY(base)) >> MXCORDIC_CORRY_RESULT_Pos);
+    ptr->parkTransformIq = CY_CORDIC_MPS_CORRECTION_FACTOR * Cy_CORDIC_ArithShiftRight((int32_t)MXCORDIC_CORRX(base), MXCORDIC_CORRX_RESULT_Pos);
+    ptr->parkTransformId = CY_CORDIC_MPS_CORRECTION_FACTOR * Cy_CORDIC_ArithShiftRight((int32_t)MXCORDIC_CORRY(base), MXCORDIC_CORRY_RESULT_Pos);
 }
-CY_MISRA_BLOCK_END('MISRA C-2012 Rule 10.3')
 
 
 __STATIC_INLINE void Cy_CORDIC_ClearZ(MXCORDIC_Type *base)
@@ -1634,8 +1641,6 @@ __STATIC_INLINE void Cy_CORDIC_RegisterCallback(MXCORDIC_Type *base, cy_cb_cordi
 }
 /** \} group_cordic_functions */
 
-CY_MISRA_BLOCK_END('MISRA C-2012 Rule 10.8')
-CY_MISRA_BLOCK_END('MISRA C-2012 Rule 10.1')
 
 #if defined(__cplusplus)
 }

@@ -38,6 +38,8 @@ extern "C" {
 
 #if !defined (COMPONENT_PPCA_DEVICE)
 
+#if !defined(PPCA_CPU_ARE_PRESENT) || (PPCA_CPU_ARE_PRESENT != 0u)
+
 /**
 * \addtogroup group_ppca_startup
 * Driver API for PPCA ADC.
@@ -304,6 +306,8 @@ void Cy_System_Copy_PPCA_Image_To_Memory(void *flash_address, uint32_t image_siz
 
 /** \} group_ppca_startup_functions */
 
+#endif /* !defined(PPCA_CPU_ARE_PRESENT) || (PPCA_CPU_ARE_PRESENT != 0u) */
+
 #endif /*!defined (COMPONENT_PPCA_DEVICE)*/
 
 #if defined(__cplusplus)
@@ -312,4 +316,3 @@ void Cy_System_Copy_PPCA_Image_To_Memory(void *flash_address, uint32_t image_siz
 #endif /*defined (CY_IP_MXS40PPSS) */
 
 #endif /* CY_SYSTEM_PPCA_INIT_H */
-

@@ -29,7 +29,6 @@ $(info Processing $(lastword $(MAKEFILE_LIST)))
 endif
 
 include $(MTB_TOOLS__RECIPE_DIR)/make/recipe/recipe_common.mk
-
 include $(MTB_TOOLS__RECIPE_DIR)/make/toolchains/arm_v8/$(TOOLCHAIN)_cmse.mk
 
 recipe_postbuild: $(MTB_RECIPE__LAST_CONFIG_DIR) $(MTB_RECIPE__LAST_CONFIG_DIR)/$(APPNAME).final.hex

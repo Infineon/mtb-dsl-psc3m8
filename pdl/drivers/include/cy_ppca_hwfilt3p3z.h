@@ -773,7 +773,8 @@ __STATIC_INLINE void Cy_PPCA_HWFILT3P3Z_GetFilterProcessing(PPCA_HWFILT3P3Z_SS_H
     CY_ASSERT_L1(NULL != srcSel);
     CY_ASSERT_L1(NULL != data_in);
     uint32_t cnfg = PPCA_HWFILT3P3Z_SS_CNFG(base);
-    *srcSel = (cy_en_ppca_filter_src_sel_t)_FLD2VAL(PPCA_HWFILT3P3Z_SS_0_HWFILT3P3Z_CNFG_SRC_SEL, cnfg);
+    uint32_t srcSelValue = _FLD2VAL(PPCA_HWFILT3P3Z_SS_0_HWFILT3P3Z_CNFG_SRC_SEL, cnfg);
+    *srcSel = (cy_en_ppca_filter_src_sel_t)srcSelValue;
     bool trig1 = (0UL != _FLD2VAL(PPCA_HWFILT3P3Z_SS_0_HWFILT3P3Z_CNFG_EN_TRIG1, cnfg));
     bool trig0 = (0UL != _FLD2VAL(PPCA_HWFILT3P3Z_SS_0_HWFILT3P3Z_CNFG_EN_TRIG0, cnfg));
     *data_in = trig1 ? CY_ENABLE_DATA_IN1 : (trig0 ? CY_ENABLE_DATA_IN0 : CY_DISABLE_DATA_IN);
@@ -946,7 +947,8 @@ __STATIC_INLINE void Cy_PPCA_HWFILT3P3Z_GetFilterConfig(PPCA_HWFILT3P3Z_SS_HWFIL
     CY_ASSERT_L1(CY_IS_HWFILTER_PARAM_VALID(config));
 
     uint32_t cnfg = PPCA_HWFILT3P3Z_SS_CNFG(base);
-    config->srcSel       = (cy_en_ppca_filter_src_sel_t)_FLD2VAL(PPCA_HWFILT3P3Z_SS_0_HWFILT3P3Z_CNFG_SRC_SEL, cnfg);
+    uint32_t srcSelValue = _FLD2VAL(PPCA_HWFILT3P3Z_SS_0_HWFILT3P3Z_CNFG_SRC_SEL, cnfg);
+    config->srcSel = (cy_en_ppca_filter_src_sel_t)srcSelValue;
     config->enTrig0      = (0UL != _FLD2VAL(PPCA_HWFILT3P3Z_SS_0_HWFILT3P3Z_CNFG_EN_TRIG0, cnfg));
     config->enTrig1      = (0UL != _FLD2VAL(PPCA_HWFILT3P3Z_SS_0_HWFILT3P3Z_CNFG_EN_TRIG1, cnfg));
     config->cx0          = PPCA_HWFILT3P3Z_SS_CX0(base);

@@ -254,6 +254,55 @@ PPCA Output Selector Source. </td></tr>
 enableOutputSel</td>
 <td class="fielddoc">
 Enable PPCA Output Selector. </td></tr>
+<tr><td class="fieldtype">
+<a id="ab5d708fc07a088c3654802f09d572a8f" name="ab5d708fc07a088c3654802f09d572a8f"></a>bool</td>
+<td class="fieldname">
+enMaskPwmLower</td>
+<td class="fielddoc">
+Enable the PWM mask for phases 7..0. <dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="afd825dac57567aed50b58b5b2ec7d08c" name="afd825dac57567aed50b58b5b2ec7d08c"></a>bool</td>
+<td class="fieldname">
+enMaskPwmMiddle</td>
+<td class="fielddoc">
+Enable the PWM mask for phases 11..8. <dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="ac090bbca788f9098b8cc1e7bbe76fc4d" name="ac090bbca788f9098b8cc1e7bbe76fc4d"></a>bool</td>
+<td class="fieldname">
+enMaskPwmUpper</td>
+<td class="fielddoc">
+Enable the PWM mask for phases 15..12. <dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a95537b8830ce706cd4e9fb18e9528909" name="a95537b8830ce706cd4e9fb18e9528909"></a><a class="el" href="group__group__ppca__cnfg__enums.html#gade723aa310ae20a611524bafe4677b80">cy_en_ppca_cnfg_phase_rail_t</a></td>
+<td class="fieldname">
+middlePhaseRail</td>
+<td class="fielddoc">
+Voltage rail of phases 11..8. <dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a3a4d582fadb951471344225dc548e667" name="a3a4d582fadb951471344225dc548e667"></a><a class="el" href="group__group__ppca__cnfg__enums.html#gade723aa310ae20a611524bafe4677b80">cy_en_ppca_cnfg_phase_rail_t</a></td>
+<td class="fieldname">
+upperPhaseRail</td>
+<td class="fielddoc">
+Voltage rail of phases 15..12. <dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a3aa4ab9fa600aef51044d55f66d65bbb" name="a3aa4ab9fa600aef51044d55f66d65bbb"></a>bool</td>
+<td class="fieldname">
+swapPwm</td>
+<td class="fielddoc">
+Swap PWM_1_4 with PWM_5_8. <dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a2875dd96e9cfc48e59d4ba966d604267" name="a2875dd96e9cfc48e59d4ba966d604267"></a><a class="el" href="group__group__ppca__cnfg__enums.html#ga7be864e84460fa41cd067259c643b47f">cy_en_ppca_cnfg_mask_length_t</a></td>
+<td class="fieldname">
+maskLength</td>
+<td class="fielddoc">
+Length of the MID_HL_EN mask. <dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
 </table>
 
 </div>
@@ -367,6 +416,27 @@ PPCA EPU PUTY2 CPU Allocation. </td></tr>
 ppcaout_cnfg</td>
 <td class="fielddoc">
 PPCA_OUT Configuration. </td></tr>
+<tr><td class="fieldtype">
+<a id="aceb90ade9c52d55d0a6171569467496d" name="aceb90ade9c52d55d0a6171569467496d"></a>uint16_t</td>
+<td class="fieldname">
+outputConfig</td>
+<td class="fielddoc">
+PPCAOUT_CNFG value. <p>See <a class="el" href="group__group__ppca__cnfg__functions.html#ga37b59c771675dc48e1c5feae2ec25a53">Cy_PPCA_CNFG_SetOutputConfig</a>. </p><dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="aeb9ed8a3136c5a7f70d1cde967fe71c7" name="aeb9ed8a3136c5a7f70d1cde967fe71c7"></a>uint16_t</td>
+<td class="fieldname">
+midHighEn</td>
+<td class="fielddoc">
+MID_H_EN propagation mask. <p>See <a class="el" href="group__group__ppca__cnfg__functions.html#ga48b7bf272e7cceed84110cb854e47a66">Cy_PPCA_CNFG_SetMidHlEnConfig</a>. </p><dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a1e85ce60791717446114f6030738afe1" name="a1e85ce60791717446114f6030738afe1"></a>uint16_t</td>
+<td class="fieldname">
+midLowEn</td>
+<td class="fielddoc">
+MID_L_EN propagation mask. <p>See <a class="el" href="group__group__ppca__cnfg__functions.html#ga48b7bf272e7cceed84110cb854e47a66">Cy_PPCA_CNFG_SetMidHlEnConfig</a>. </p><dl class="section note"><dt>Note</dt><dd>Available on PPCA IP v1.1 and later. </dd></dl>
+</td></tr>
 </table>
 
 </div>

@@ -29,11 +29,13 @@
 #if !defined (COMPONENT_PPCA_DEVICE)
 #include "cy_device.h"
 #include "cy_device_headers.h"
-#include "cmsis_compiler.h"
 #include "cy_syslib.h"
 #include "cy_pdl.h"
 #include "cy_system_ppca_init.h"
 #include "cy_syspm_ppu.h"
+
+#if !defined(PPCA_CPU_ARE_PRESENT) || (PPCA_CPU_ARE_PRESENT != 0u)
+
 #include <stdio.h>
 #include <string.h>
 
@@ -428,7 +430,7 @@ void Cy_SysEnable_PPCA_Core1(void)
 void Cy_System_Copy_PPCA_Image_Memcpy(void *flash_address, uint32_t image_size, cy_en_ppca_core_t core_number)
 {
     CY_ASSERT_L3(image_size <= CY_SRAM_M0_SIZE);
-    CY_ASSERT_L3(flash_address);
+    CY_ASSERT_L3(NULL != flash_address);
 
     uint32_t *dst;
     const uint32_t *src = (const uint32_t *)flash_address;
@@ -482,7 +484,7 @@ void Cy_System_Copy_PPCA_Image_Memcpy(void *flash_address, uint32_t image_size, 
 void Cy_System_Copy_PPCA_Image(void *flash_address, uint32_t image_size, cy_en_ppca_core_t core_number)
 {
     CY_ASSERT_L3(image_size <= CY_SRAM_M0_SIZE);
-    CY_ASSERT_L3(flash_address);
+    CY_ASSERT_L3(NULL != flash_address);
     (void)image_size;
     uint32_t interruptState;
 
@@ -537,7 +539,7 @@ void Cy_System_Copy_PPCA_Image(void *flash_address, uint32_t image_size, cy_en_p
 void Cy_System_Copy_PPCA_Image_To_Memory(void *flash_address, uint32_t image_size, cy_en_ppca_memory_t memory_number)
 {
     CY_ASSERT_L3(image_size <= CY_SRAM_M0_SIZE);
-    CY_ASSERT_L3(flash_address);
+    CY_ASSERT_L3(NULL != flash_address);
     (void)image_size;
     uint32_t interruptState;
 
@@ -581,6 +583,23 @@ void Cy_System_Copy_PPCA_Image_To_Memory(void *flash_address, uint32_t image_siz
     Cy_DMA_Disable(DW0);
 }
 
+static struct ppu_v1_reg *cy_ppca_last_present_ram_ppu(void)
+{
+#if !defined(PPCA_RAM4_IS_PRESENT) || (PPCA_RAM4_IS_PRESENT != 0u)
+    return (struct ppu_v1_reg *)CY_PPU_PPCA_SRAM4_BASE;
+#elif !defined(PPCA_RAM3_IS_PRESENT) || (PPCA_RAM3_IS_PRESENT != 0u)
+    return (struct ppu_v1_reg *)CY_PPU_PPCA_SRAM3_BASE;
+#elif !defined(PPCA_RAM2_IS_PRESENT) || (PPCA_RAM2_IS_PRESENT != 0u)
+    return (struct ppu_v1_reg *)CY_PPU_PPCA_SRAM2_BASE;
+#elif !defined(PPCA_RAM1_IS_PRESENT) || (PPCA_RAM1_IS_PRESENT != 0u)
+    return (struct ppu_v1_reg *)CY_PPU_PPCA_SRAM1_BASE;
+#elif !defined(PPCA_RAM0_IS_PRESENT) || (PPCA_RAM0_IS_PRESENT != 0u)
+    return (struct ppu_v1_reg *)CY_PPU_PPCA_SRAM0_BASE;
+#else
+    return NULL;
+#endif
+}
+
 /******************************************************************************
 * Function Name: Cy_System_PPCA_RAM_Enable
 ***************************************************************************//**
@@ -590,19 +609,34 @@ void Cy_System_Copy_PPCA_Image_To_Memory(void *flash_address, uint32_t image_siz
 ******************************************************************************/
 void Cy_System_PPCA_RAM_Enable(void)
 {
-    uint32_t timeoutUs = CY_PD1_PWR_UP_US;
+#if !defined(PPCA_RAM0_IS_PRESENT) || (PPCA_RAM0_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM0_BASE, (uint32_t)CY_PPCA_SRAM_PPU_ON_MODE);
+#endif
+#if !defined(PPCA_RAM1_IS_PRESENT) || (PPCA_RAM1_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM1_BASE, (uint32_t)CY_PPCA_SRAM_PPU_ON_MODE);
+#endif
+#if !defined(PPCA_RAM2_IS_PRESENT) || (PPCA_RAM2_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM2_BASE, (uint32_t)CY_PPCA_SRAM_PPU_ON_MODE);
+#endif
+#if !defined(PPCA_RAM3_IS_PRESENT) || (PPCA_RAM3_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM3_BASE, (uint32_t)CY_PPCA_SRAM_PPU_ON_MODE);
+#endif
+#if !defined(PPCA_RAM4_IS_PRESENT) || (PPCA_RAM4_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM4_BASE, (uint32_t)CY_PPCA_SRAM_PPU_ON_MODE);
-    /* Wait for up to PD1_PWR_UP_US timeout while polling CY_PPU_PPCA_SRAM4_BASE->PWSR_PWR_POLICY == 0x8 */
-    for (; (cy_pd_ppu_get_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM4_BASE) != CY_PPCA_SRAM_PPU_ON_MODE ) && (0UL != timeoutUs); timeoutUs--)
-    {
-        Cy_SysLib_DelayUs(1U);
-    }
+#endif
 
-    CY_ASSERT(timeoutUs != 0);
+    struct ppu_v1_reg *ppu = cy_ppca_last_present_ram_ppu();
+    if (NULL != ppu)
+    {
+        uint32_t timeoutUs = CY_PD1_PWR_UP_US;
+        /* Wait for the last present PPCA SRAM PPU to report ON. */
+        for (; (cy_pd_ppu_get_power_mode(ppu) != CY_PPCA_SRAM_PPU_ON_MODE) && (0UL != timeoutUs); timeoutUs--)
+        {
+            Cy_SysLib_DelayUs(1U);
+        }
+
+        CY_ASSERT(timeoutUs != 0);
+    }
 }
 
 /******************************************************************************
@@ -614,21 +648,36 @@ void Cy_System_PPCA_RAM_Enable(void)
 ******************************************************************************/
 void Cy_System_PPCA_RAM_Disable(void)
 {
-    uint32_t timeoutUs = CY_PD1_PWR_UP_US;
+#if !defined(PPCA_RAM0_IS_PRESENT) || (PPCA_RAM0_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM0_BASE, (uint32_t)CY_PPCA_SRAM_PPU_OFF_MODE);
+#endif
+#if !defined(PPCA_RAM1_IS_PRESENT) || (PPCA_RAM1_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM1_BASE, (uint32_t)CY_PPCA_SRAM_PPU_OFF_MODE);
+#endif
+#if !defined(PPCA_RAM2_IS_PRESENT) || (PPCA_RAM2_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM2_BASE, (uint32_t)CY_PPCA_SRAM_PPU_OFF_MODE);
+#endif
+#if !defined(PPCA_RAM3_IS_PRESENT) || (PPCA_RAM3_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM3_BASE, (uint32_t)CY_PPCA_SRAM_PPU_OFF_MODE);
+#endif
+#if !defined(PPCA_RAM4_IS_PRESENT) || (PPCA_RAM4_IS_PRESENT != 0u)
     (void)cy_pd_ppu_set_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM4_BASE, (uint32_t)CY_PPCA_SRAM_PPU_OFF_MODE);
-    /* Wait for up to PD1_PWR_UP_US timeout while polling CY_PPU_PPCA_SRAM4_BASE->PWSR_PWR_POLICY == 0x0 */
-    for (; (cy_pd_ppu_get_power_mode((struct ppu_v1_reg *)CY_PPU_PPCA_SRAM4_BASE) != CY_PPCA_SRAM_PPU_OFF_MODE ) && (0UL != timeoutUs); timeoutUs--)
-    {
-        Cy_SysLib_DelayUs(1U);
-    }
+#endif
 
-    CY_ASSERT(timeoutUs != 0);
+    struct ppu_v1_reg *ppu = cy_ppca_last_present_ram_ppu();
+    if (NULL != ppu)
+    {
+        uint32_t timeoutUs = CY_PD1_PWR_UP_US;
+        /* Wait for the last present PPCA SRAM PPU to report OFF. */
+        for (; (cy_pd_ppu_get_power_mode(ppu) != CY_PPCA_SRAM_PPU_OFF_MODE) && (0UL != timeoutUs); timeoutUs--)
+        {
+            Cy_SysLib_DelayUs(1U);
+        }
+
+        CY_ASSERT(timeoutUs != 0);
+    }
 }
+#endif /* !defined(PPCA_CPU_ARE_PRESENT) || (PPCA_CPU_ARE_PRESENT != 0u) */
 #endif /*!defined (COMPONENT_PPCA_DEVICE)*/
 #endif /* defined (CY_IP_MXS40PPSS) */
 /* [] END OF FILE */
-

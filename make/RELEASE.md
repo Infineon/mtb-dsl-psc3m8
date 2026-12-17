@@ -13,9 +13,14 @@ This release of the PSOC™ Control C3 Performance Line GNU make build recipe in
     * GCC
     * IAR
     * ARM Compiler 6
-    * LLVM Embedded Toolchain for Arm
+    * Arm Toolchain for Embedded
 
 ### What Changed?
+#### v1.3.0
+* Added DWARF debug information for ARM assembler sources (.s and .S) in Debug configurations to enable source-level assembly debugging.
+* Added TrustZone veneer defaults for `CM33_0` and validation for conflicting `VCORE_ATTRS` settings.
+* Fixed the VS Code Advanced Programming task terminating ModusToolbox™ Programmer when its terminal closes on macOS/Linux.
+
 #### v1.2.0
 * Aligned SEGGER J-Link device aliases with the official SEGGER naming.
 * Fixed soft-float configuration for ARM and IAR toolchains. `VFP_SELECT=softfloat` builds no longer select the FPv5-SP hardware FPU.
@@ -41,9 +46,9 @@ This version of the PSOC™ Control C3 Performance Line build system was validat
 
 | Software and Tools                        | Version |
 | :---                                      | :----:  |
-| ModusToolbox™ Software Environment        | 3.8     |
+| ModusToolbox™ Software Environment        | 3.9     |
 | GCC Compiler                              | 14.2.1  |
-| LLVM Compiler                             | 22.1.0  |
+| Arm Toolchain for Embedded                | 22.1.0  |
 | IAR Compiler                              | 9.70.2  |
 | ARM Compiler                              | 6.22    |
 

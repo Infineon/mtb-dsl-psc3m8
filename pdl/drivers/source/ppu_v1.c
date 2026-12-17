@@ -1,3 +1,6 @@
+/* POLARIS EXCLUSION GUARD — this driver references registers / typedefs not present on POLARIS.
+ * Compile to an empty translation unit until the driver is properly ported. */
+#if !defined(COMPONENT_POLARIS)
 /***************************************************************************//**
 * \file ppu_v1.c
 * \version 1.0
@@ -48,9 +51,9 @@ int ppu_v1_request_power_mode(struct ppu_v1_reg *ppu, enum ppu_v1_mode ppu_mode)
     fwk_assert(ppu_mode < PPU_V1_MODE_COUNT);
 
     power_policy = ppu->PWPR & ~(PPU_V1_PWPR_POLICY | PPU_V1_PWPR_DYNAMIC_EN);
-    ppu->PWPR = power_policy | ppu_mode;
+    ppu->PWPR = power_policy | (uint32_t)ppu_mode;
 
-    return FWK_SUCCESS;
+    return (int32_t)FWK_SUCCESS;
 }
 
 int ppu_v1_set_power_mode(struct ppu_v1_reg *ppu, enum ppu_v1_mode ppu_mode)
@@ -58,14 +61,18 @@ int ppu_v1_set_power_mode(struct ppu_v1_reg *ppu, enum ppu_v1_mode ppu_mode)
     int status;
 
     status = ppu_v1_request_power_mode(ppu, ppu_mode);
-    if (status != FWK_SUCCESS)
+    if (status != (int32_t)FWK_SUCCESS)
+    {
         return status;
+    }
 
     while ((ppu->PWSR & (PPU_V1_PWSR_PWR_STATUS | PPU_V1_PWSR_PWR_DYN_STATUS))
-            != ppu_mode)
+            != (uint32_t)ppu_mode)
+    {
         continue;
+    }
 
-    return FWK_SUCCESS;
+    return (int32_t)FWK_SUCCESS;
 }
 
 int ppu_v1_request_operating_mode(struct ppu_v1_reg *ppu,
@@ -76,9 +83,9 @@ int ppu_v1_request_operating_mode(struct ppu_v1_reg *ppu,
     fwk_assert(op_mode < PPU_V1_OPMODE_COUNT);
 
     power_policy = ppu->PWPR & ~(PPU_V1_PWPR_OP_POLICY | PPU_V1_PWPR_OP_DYN_EN);
-    ppu->PWPR = power_policy | (op_mode << PPU_V1_PWPR_OP_POLICY_POS);
+    ppu->PWPR = power_policy | ((uint32_t)op_mode << PPU_V1_PWPR_OP_POLICY_POS);
 
-    return FWK_SUCCESS;
+    return (int32_t)FWK_SUCCESS;
 }
 
 void ppu_v1_opmode_dynamic_enable(struct ppu_v1_reg *ppu,
@@ -92,9 +99,11 @@ void ppu_v1_opmode_dynamic_enable(struct ppu_v1_reg *ppu,
     power_policy = ppu->PWPR & ~PPU_V1_PWPR_OP_POLICY;
     ppu->PWPR = power_policy |
                 PPU_V1_PWPR_OP_DYN_EN |
-                (min_dyn_mode << PPU_V1_PWPR_OP_POLICY_POS);
-    while ((ppu->PWSR & PPU_V1_PWSR_OP_DYN_STATUS) == 0)
+                ((uint32_t)min_dyn_mode << PPU_V1_PWPR_OP_POLICY_POS);
+    while ((ppu->PWSR & PPU_V1_PWSR_OP_DYN_STATUS) == 0U)
+    {
         continue;
+    }
 }
 
 void ppu_v1_dynamic_enable(struct ppu_v1_reg *ppu,
@@ -106,9 +115,11 @@ void ppu_v1_dynamic_enable(struct ppu_v1_reg *ppu,
     fwk_assert(min_dyn_state < PPU_V1_MODE_COUNT);
 
     power_policy = ppu->PWPR & ~PPU_V1_PWPR_POLICY;
-    ppu->PWPR = power_policy | PPU_V1_PWPR_DYNAMIC_EN | min_dyn_state;
-    while ((ppu->PWSR & PPU_V1_PWSR_PWR_DYN_STATUS) == 0)
+    ppu->PWPR = power_policy | PPU_V1_PWPR_DYNAMIC_EN | (uint32_t)min_dyn_state;
+    while ((ppu->PWSR & PPU_V1_PWSR_PWR_DYN_STATUS) == 0U)
+    {
         continue;
+    }
 }
 
 void ppu_v1_lock_off_enable(struct ppu_v1_reg *ppu)
@@ -129,44 +140,46 @@ enum ppu_v1_mode ppu_v1_get_power_mode(struct ppu_v1_reg *ppu)
 {
     fwk_assert(ppu != NULL);
 
-    return (enum ppu_v1_mode)(ppu->PWSR & PPU_V1_PWSR_PWR_STATUS);
+    uint32_t powerMode = ppu->PWSR & PPU_V1_PWSR_PWR_STATUS;
+    return (enum ppu_v1_mode)powerMode;
 }
 
 enum ppu_v1_mode ppu_v1_get_programmed_power_mode(struct ppu_v1_reg *ppu)
 {
     fwk_assert(ppu != NULL);
 
-    return (enum ppu_v1_mode)(ppu->PWPR & PPU_V1_PWPR_POLICY);
+    uint32_t powerMode = ppu->PWPR & PPU_V1_PWPR_POLICY;
+    return (enum ppu_v1_mode)powerMode;
 }
 
 enum ppu_v1_opmode ppu_v1_get_operating_mode(struct ppu_v1_reg *ppu)
 {
     fwk_assert(ppu != NULL);
 
-    return (enum ppu_v1_opmode)
-        ((ppu->PWSR & PPU_V1_PWSR_OP_STATUS) >> PPU_V1_PWSR_OP_STATUS_POS);
+    uint32_t opMode = (ppu->PWSR & PPU_V1_PWSR_OP_STATUS) >> PPU_V1_PWSR_OP_STATUS_POS;
+    return (enum ppu_v1_opmode)opMode;
 }
 
 enum ppu_v1_opmode ppu_v1_get_programmed_operating_mode(struct ppu_v1_reg *ppu)
 {
     fwk_assert(ppu != NULL);
 
-    return (enum ppu_v1_opmode)
-        ((ppu->PWPR & PPU_V1_PWPR_OP_POLICY) >> PPU_V1_PWPR_OP_POLICY_POS);
+    uint32_t opMode = (ppu->PWPR & PPU_V1_PWPR_OP_POLICY) >> PPU_V1_PWPR_OP_POLICY_POS;
+    return (enum ppu_v1_opmode)opMode;
 }
 
 bool ppu_v1_is_dynamic_enabled(struct ppu_v1_reg *ppu)
 {
     fwk_assert(ppu != NULL);
 
-    return ((ppu->PWSR & PPU_V1_PWSR_PWR_DYN_STATUS) != 0);
+    return ((ppu->PWSR & PPU_V1_PWSR_PWR_DYN_STATUS) != 0U);
 }
 
 bool ppu_v1_is_locked(struct ppu_v1_reg *ppu)
 {
     fwk_assert(ppu != NULL);
 
-    return ((ppu->PWSR & PPU_V1_PWSR_OFF_LOCK_STATUS) != 0);
+    return ((ppu->PWSR & PPU_V1_PWSR_OFF_LOCK_STATUS) != 0U);
 }
 
 /*
@@ -178,7 +191,7 @@ bool ppu_v1_is_power_devactive_high(struct ppu_v1_reg *ppu,
     fwk_assert(ppu != NULL);
 
     return (ppu->DISR &
-            (1 << (ppu_mode + PPU_V1_DISR_PWR_DEVACTIVE_STATUS_POS))) != 0;
+            ((uint32_t)1U << ((uint32_t)ppu_mode + (uint32_t)PPU_V1_DISR_PWR_DEVACTIVE_STATUS_POS))) != 0U;
 }
 
 bool ppu_v1_is_op_devactive_high(struct ppu_v1_reg *ppu,
@@ -187,7 +200,7 @@ bool ppu_v1_is_op_devactive_high(struct ppu_v1_reg *ppu,
     fwk_assert(ppu != NULL);
 
     return (ppu->DISR &
-            (1 << (op_devactive + PPU_V1_DISR_OP_DEVACTIVE_STATUS_POS))) != 0;
+            ((uint32_t)1U << ((uint32_t)op_devactive + (uint32_t)PPU_V1_DISR_OP_DEVACTIVE_STATUS_POS))) != 0U;
 }
 
 /*
@@ -252,7 +265,7 @@ void ppu_v1_additional_interrupt_unmask(struct ppu_v1_reg *ppu,
 bool ppu_v1_is_additional_interrupt_pending(struct ppu_v1_reg *ppu,
     unsigned int mask)
 {
-    return (ppu->AISR & (mask & PPU_V1_AISR_MASK)) != 0;
+    return (ppu->AISR & (mask & PPU_V1_AISR_MASK)) != 0U;
 }
 
 void ppu_v1_ack_interrupt(struct ppu_v1_reg *ppu, unsigned int mask)
@@ -274,15 +287,15 @@ void ppu_v1_set_input_edge_sensitivity(struct ppu_v1_reg *ppu,
 {
     fwk_assert(ppu != NULL);
     fwk_assert(ppu_mode < PPU_V1_MODE_COUNT);
-    fwk_assert((edge_sensitivity & ~PPU_V1_EDGE_SENSITIVITY_MASK) == 0);
+    fwk_assert(((uint32_t)edge_sensitivity & ~(uint32_t)PPU_V1_EDGE_SENSITIVITY_MASK) == 0U);
 
     /* Clear current settings */
-    ppu->IESR &= ~(PPU_V1_EDGE_SENSITIVITY_MASK <<
-                   (ppu_mode * PPU_V1_BITS_PER_EDGE_SENSITIVITY));
+    ppu->IESR &= ~((uint32_t)PPU_V1_EDGE_SENSITIVITY_MASK <<
+                   ((uint32_t)ppu_mode * (uint32_t)PPU_V1_BITS_PER_EDGE_SENSITIVITY));
 
     /* Update settings */
-    ppu->IESR |= edge_sensitivity <<
-                 (ppu_mode * PPU_V1_BITS_PER_EDGE_SENSITIVITY);
+    ppu->IESR |= (uint32_t)edge_sensitivity <<
+                 ((uint32_t)ppu_mode * (uint32_t)PPU_V1_BITS_PER_EDGE_SENSITIVITY);
 }
 
 enum ppu_v1_edge_sensitivity ppu_v1_get_input_edge_sensitivity(
@@ -291,21 +304,22 @@ enum ppu_v1_edge_sensitivity ppu_v1_get_input_edge_sensitivity(
     fwk_assert(ppu != NULL);
     fwk_assert(ppu_mode < PPU_V1_MODE_COUNT);
 
-    return (enum ppu_v1_edge_sensitivity)(
-            (ppu->IESR >> (ppu_mode * PPU_V1_BITS_PER_EDGE_SENSITIVITY)) &
-            PPU_V1_EDGE_SENSITIVITY_MASK);
+    uint32_t edgeSensitivity =
+            (ppu->IESR >> ((uint32_t)ppu_mode * (uint32_t)PPU_V1_BITS_PER_EDGE_SENSITIVITY)) &
+            (uint32_t)PPU_V1_EDGE_SENSITIVITY_MASK;
+    return (enum ppu_v1_edge_sensitivity)edgeSensitivity;
 }
 
 void ppu_v1_ack_power_active_edge_interrupt(struct ppu_v1_reg *ppu,
     enum ppu_v1_mode ppu_mode)
 {
-    ppu->ISR = 1 << (ppu_mode + PPU_V1_ISR_ACTIVE_EDGE_POS);
+    ppu->ISR = (uint32_t)1U << ((uint32_t)ppu_mode + (uint32_t)PPU_V1_ISR_ACTIVE_EDGE_POS);
 }
 
 bool ppu_v1_is_power_active_edge_interrupt(struct ppu_v1_reg *ppu,
     enum ppu_v1_mode ppu_mode)
 {
-    return ppu->ISR & (1 << (ppu_mode + PPU_V1_ISR_ACTIVE_EDGE_POS));
+    return (ppu->ISR & (1UL << ((uint32_t)ppu_mode + (uint32_t)PPU_V1_ISR_ACTIVE_EDGE_POS))) != 0UL;
 }
 
 void ppu_v1_set_op_active_edge_sensitivity(struct ppu_v1_reg *ppu,
@@ -314,15 +328,15 @@ void ppu_v1_set_op_active_edge_sensitivity(struct ppu_v1_reg *ppu,
 {
     fwk_assert(ppu != NULL);
     fwk_assert(op_devactive < PPU_V1_OP_DEVACTIVE_COUNT);
-    fwk_assert((edge_sensitivity & ~PPU_V1_EDGE_SENSITIVITY_MASK) == 0);
+    fwk_assert(((uint32_t)edge_sensitivity & ~(uint32_t)PPU_V1_EDGE_SENSITIVITY_MASK) == 0U);
 
     /* Clear current settings */
-    ppu->OPSR &= ~(PPU_V1_EDGE_SENSITIVITY_MASK <<
-                   (op_devactive * PPU_V1_BITS_PER_EDGE_SENSITIVITY));
+    ppu->OPSR &= ~((uint32_t)PPU_V1_EDGE_SENSITIVITY_MASK <<
+                   ((uint32_t)op_devactive * (uint32_t)PPU_V1_BITS_PER_EDGE_SENSITIVITY));
 
     /* Update settings */
-    ppu->OPSR |= edge_sensitivity <<
-                 (op_devactive * PPU_V1_BITS_PER_EDGE_SENSITIVITY);
+    ppu->OPSR |= (uint32_t)edge_sensitivity <<
+                 ((uint32_t)op_devactive * (uint32_t)PPU_V1_BITS_PER_EDGE_SENSITIVITY);
 }
 
 enum ppu_v1_edge_sensitivity ppu_v1_get_op_active_edge_sensitivity(
@@ -331,26 +345,27 @@ enum ppu_v1_edge_sensitivity ppu_v1_get_op_active_edge_sensitivity(
     fwk_assert(ppu != NULL);
     fwk_assert(op_devactive < PPU_V1_OP_DEVACTIVE_COUNT);
 
-    return (enum ppu_v1_edge_sensitivity)(
-            (ppu->OPSR >> (op_devactive * PPU_V1_BITS_PER_EDGE_SENSITIVITY)) &
-            PPU_V1_EDGE_SENSITIVITY_MASK);
+    uint32_t edgeSensitivity =
+            (ppu->OPSR >> ((uint32_t)op_devactive * (uint32_t)PPU_V1_BITS_PER_EDGE_SENSITIVITY)) &
+            (uint32_t)PPU_V1_EDGE_SENSITIVITY_MASK;
+    return (enum ppu_v1_edge_sensitivity)edgeSensitivity;
 }
 
 void ppu_v1_ack_op_active_edge_interrupt(struct ppu_v1_reg *ppu,
     enum ppu_v1_op_devactive op_devactive)
 {
-    ppu->ISR = 1 << (op_devactive + PPU_V1_ISR_OP_ACTIVE_EDGE_POS);
+    ppu->ISR = (uint32_t)1U << ((uint32_t)op_devactive + (uint32_t)PPU_V1_ISR_OP_ACTIVE_EDGE_POS);
 }
 
 bool ppu_v1_is_op_active_edge_interrupt(struct ppu_v1_reg *ppu,
     enum ppu_v1_op_devactive op_devactive)
 {
-    return ppu->ISR & (1 << (op_devactive + PPU_V1_ISR_OP_ACTIVE_EDGE_POS));
+    return (ppu->ISR & (1UL << ((uint32_t)op_devactive + (uint32_t)PPU_V1_ISR_OP_ACTIVE_EDGE_POS))) != 0UL;
 }
 
 bool ppu_v1_is_dyn_policy_min_interrupt(struct ppu_v1_reg *ppu)
 {
-    return ppu->ISR & PPU_V1_ISR_DYN_POLICY_MIN_IRQ;
+    return (ppu->ISR & PPU_V1_ISR_DYN_POLICY_MIN_IRQ) != 0UL;
 }
 
 /*
@@ -359,7 +374,7 @@ bool ppu_v1_is_dyn_policy_min_interrupt(struct ppu_v1_reg *ppu)
 unsigned int ppu_v1_get_num_opmode(struct ppu_v1_reg *ppu)
 {
     return ((ppu->IDR0 & PPU_V1_IDR0_NUM_OPMODE)
-            >> PPU_V1_IDR0_NUM_OPMODE_POS) + 1;
+            >> PPU_V1_IDR0_NUM_OPMODE_POS) + 1U;
 }
 
 /*
@@ -380,7 +395,10 @@ unsigned int ppu_v1_get_failure_device_id(struct ppu_v1_reg *ppu)
 {
     fwk_assert(ppu != NULL);
 
-    return (enum ppu_v1_mode)((ppu->MISR & PPU_V1_MISR_DEVDENY_STATUS_MASK) >> PPU_V1_MISR_DEVDENY_STATUS_POS);
+    return (uint32_t)((ppu->MISR & PPU_V1_MISR_DEVDENY_STATUS_MASK) >> PPU_V1_MISR_DEVDENY_STATUS_POS);
 }
 
 #endif /* CY_IP_MXS28SRSS */
+
+
+#endif /* !defined(COMPONENT_POLARIS) — POLARIS EXCLUSION GUARD */

@@ -20,7 +20,14 @@ var group__group__ppca__cnfg__structures =
     ] ],
     [ "cy_stc_ppca_cnfg_ppcaout_output_selector_t", "group__group__ppca__cnfg__structures.html#structcy__stc__ppca__cnfg__ppcaout__output__selector__t", [
       [ "outputSelSrc", "group__group__ppca__cnfg__structures.html#a515ca11dd6c773d21cb3863ef43d42c2", null ],
-      [ "enableOutputSel", "group__group__ppca__cnfg__structures.html#a88fdbc10e1d7b8291eb6236f818a928f", null ]
+      [ "enableOutputSel", "group__group__ppca__cnfg__structures.html#a88fdbc10e1d7b8291eb6236f818a928f", null ],
+      [ "enMaskPwmLower", "group__group__ppca__cnfg__structures.html#ab5d708fc07a088c3654802f09d572a8f", null ],
+      [ "enMaskPwmMiddle", "group__group__ppca__cnfg__structures.html#afd825dac57567aed50b58b5b2ec7d08c", null ],
+      [ "enMaskPwmUpper", "group__group__ppca__cnfg__structures.html#ac090bbca788f9098b8cc1e7bbe76fc4d", null ],
+      [ "middlePhaseRail", "group__group__ppca__cnfg__structures.html#a95537b8830ce706cd4e9fb18e9528909", null ],
+      [ "upperPhaseRail", "group__group__ppca__cnfg__structures.html#a3a4d582fadb951471344225dc548e667", null ],
+      [ "swapPwm", "group__group__ppca__cnfg__structures.html#a3aa4ab9fa600aef51044d55f66d65bbb", null ],
+      [ "maskLength", "group__group__ppca__cnfg__structures.html#a2875dd96e9cfc48e59d4ba966d604267", null ]
     ] ],
     [ "cy_stc_ppca_cnfg_ppcaout_input_selector_t", "group__group__ppca__cnfg__structures.html#structcy__stc__ppca__cnfg__ppcaout__input__selector__t", [
       [ "inputSelSrc", "group__group__ppca__cnfg__structures.html#aed0fdfa2c0bd577492eb0f442160e6d5", null ],
@@ -37,7 +44,10 @@ var group__group__ppca__cnfg__structures =
       [ "ctrl_cnfg", "group__group__ppca__cnfg__structures.html#a0eb91aa97f7640453122bde6135d632a", null ],
       [ "puty1ResAlloc", "group__group__ppca__cnfg__structures.html#aa1c9fcdada672c4b9fafec1f938d66d6", null ],
       [ "puty2ResAlloc", "group__group__ppca__cnfg__structures.html#ac8a5bf5b21cc758d5c757b0f109ee819", null ],
-      [ "ppcaout_cnfg", "group__group__ppca__cnfg__structures.html#a24088ba9e381eb28d811b69ae1708095", null ]
+      [ "ppcaout_cnfg", "group__group__ppca__cnfg__structures.html#a24088ba9e381eb28d811b69ae1708095", null ],
+      [ "outputConfig", "group__group__ppca__cnfg__structures.html#aceb90ade9c52d55d0a6171569467496d", null ],
+      [ "midHighEn", "group__group__ppca__cnfg__structures.html#aeb9ed8a3136c5a7f70d1cde967fe71c7", null ],
+      [ "midLowEn", "group__group__ppca__cnfg__structures.html#a1e85ce60791717446114f6030738afe1", null ]
     ] ],
     [ "cy_stc_ppca_cnfg_trace_atop_t", "group__group__ppca__cnfg__structures.html#structcy__stc__ppca__cnfg__trace__atop__t", [
       [ "selADCGrpSrc", "group__group__ppca__cnfg__structures.html#a3f0e336b0451ed7cdff1e34a7b616e58", null ],

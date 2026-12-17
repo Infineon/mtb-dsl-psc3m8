@@ -4,7 +4,7 @@
 * \version 1.0
 *
 * \brief
-* CAPSENSE™ common personality description file.
+* Multi-Sense common personality description file.
 *
 ********************************************************************************
 * \copyright
@@ -26,7 +26,7 @@
 * limitations under the License.
 *****************************************************************************-->
 
-<Personality id="mxs40mscv3lpsuperblock" name="CAPSENSE™" version="1.0" xmlns="http://cypress.com/xsd/cyhwpersonality_v7">
+<Personality id="mxs40mscv3lpsuperblock" name="Multi-Sense" version="1.0" xmlns="http://cypress.com/xsd/cyhwpersonality_v7">
   <Dependencies>
     <IpBlock name="mxs40mscv3lp" />
     <Resource name="msclp\.msclp_superblock" />
@@ -36,12 +36,12 @@
   </ExposedMembers>
 
   <Parameters>
-    <!-- CAPSENSE™ Middleware Documentation -->
-    <ParamDoc id="capSenseDoc"
-              name="CAPSENSE™ Middleware" group="Peripheral Documentation"
+    <!-- Multi-Sense Middleware Documentation -->
+    <ParamDoc id="MultiSenseDoc"
+              name="Multi-Sense Middleware" group="Peripheral Documentation"
               default="https://infineon.github.io/capsense/capsense_api_reference_manual/html/index.html"
-              linkText="Open CAPSENSE™ Middleware Documentation" visible="true"
-              desc="Opens the CAPSENSE™ Middleware Library Documentation" />
+              linkText="Open Multi-Sense Middleware Documentation" visible="true"
+              desc="Opens the Multi-Sense Middleware Library Documentation" />
     <!-- MSCLP Driver Documentation -->
     <ParamDoc id="pdlDoc"
               name="Configuration Help" group="Peripheral Documentation"
@@ -60,14 +60,14 @@
             default="`${isPowerEnabled ? getExposedMember(&quot;srss[0].power[0]&quot;, &quot;vddaMv&quot;) : 3300}`"
             min="0" max="5000" resolution="1" visible="false" editable="false" desc="VDDA voltage in millivolts" />
 
-    <!-- CPU Clock query -->
-    <ParamString id="cpuClkRsc" name="HFCLK Resource" group="System" default="srss[0].clock[0].hfclk[0]"
-                 visible="false" editable="false" desc="" />
-    <ParamBool id="cpuClkOk" name="HFCLK Valid" group="System" default="`${isBlockUsed(cpuClkRsc)}`"
-               visible="false" editable="false" desc="Checks whether HFCLK is enabled" />
-    <ParamRange id="cpuClkFreq" name="HFCLK Frequency (Hz)" group="System"
-                default="`${cpuClkOk ? getExposedMember(cpuClkRsc, &quot;frequency&quot;) : 0}`" min="0" max="200000000" resolution="1"
-                visible="false" editable="false" desc="CPU clock frequency in Hz" />
+     <!-- Clock HF[0] -->
+    <ParamString id="cpuClkRsc" name="CLK_HF0 Resource" group="System" default="srss[0].clock[0].hfclk[0]"
+                 visible="true" editable="false" desc="" />
+    <ParamBool id="cpuClkOk" name="CLK_HF0 Valid" group="System" default="`${isBlockUsed(cpuClkRsc)}`"
+            visible="true" editable="false" desc="Checks whether CLK_HF0 is enabled" />
+    <ParamRange id="cpuClkFreq" name="CLK_HF0 Frequency (Hz)" group="System"
+            default="`${cpuClkOk ? getExposedMember(cpuClkRsc, &quot;frequency&quot;) : 0}`" min="0" max="200000000" resolution="1"
+            visible="true" editable="false" desc="CPU clock frequency in Hz" />
 
     <!-- MSCLP[0] HW block check -->
     <ParamBool id="hasMSCLP0" name="Has MSCLP[0] HW Block" group="System"
@@ -79,9 +79,29 @@
                 default="`${isMSCLP0Enabled ? 1 : 0}`" min="0" max="1" resolution="1"
                 visible="false" editable="false" desc="" />
 
-    <ParamBool id="IsxCapable" name="ISX Capable" group="System" default="`${hasBlock(&quot;msclp[0].isx[0]&quot;)}`"
+    <ParamBool id="CsdCsxCapable" name="CSD CSX Capable" group="System" default="`${getOrDefault(getDeviceAttr(&quot;CAPSENSE&quot;) eq &quot;Y&quot;, true)}`"
+               visible="false" editable="false" desc="This parameter specifies if a device is CSD/CSX capable" />
+
+    <ParamBool id="IsxCapable" name="ISX Capable" group="System" default="`${getOrDefault(getDeviceAttr(&quot;INDUCTIVE_SENSING&quot;) eq &quot;Y&quot;, true)}`"
                visible="false" editable="false" desc="This parameter specifies if a device is ISX capable" />
 
+    <ParamBool id="MultiCapable" name="MultiSense Capable" group="System" default="`${getOrDefault(getDeviceAttr(&quot;MULTISENSE&quot;) eq &quot;Y&quot;, true)}`"
+               visible="false" editable="false" desc="This parameter specifies if a device is MultiSense capable" />
+
+    <!-- Clock HF[3] -->
+    <ParamString id="periClkRsc" name="CLK_HF3 Resource" group="System" default="srss[0].clock[0].hfclk[3]"
+                 visible="true" editable="false" desc="" />
+    <ParamBool id="periClkOk" name="CLK_HF3 Valid" group="System" default="`${isBlockUsed(periClkRsc)}`"
+               visible="true" editable="false" desc="Checks whether CLK_HF3 is enabled" />
+    <ParamRange id="periClkFreq" name="CLK_HF3 Frequency (Hz)" group="System"
+                default="`${periClkOk ? getExposedMember(periClkRsc, &quot;frequency&quot;) : 0}`" min="0" max="400000000" resolution="1"
+                visible="true" editable="false" desc="Peripheral clock frequency in Hz" />
+
+    <!-- Multi-channel/Multi-chip parameters
+      Inheritance from MSCv3 IP Block.
+      Not used in MSCv3-LP, at least now.
+      Configurator might be dependent on them.
+      So keeping them for future updates if any, minimizing effort for new silicon version. -->
     <ParamRange id="totalNumMSCLPEnabled" name="The Total Number of Enabled MSCLP HW Blocks" group="System"
                 default="`${numMSCLP0Enabled}`" min="0" max="1" resolution="1"
                 visible="false" editable="false" desc="" />
@@ -89,7 +109,7 @@
                default="false" visible="false" editable="true" desc="" />
     <ParamBool id="commMaster" name="Is this chip a dedicated for the communication with Tuner" group="System"
                default="false" visible="false" editable="true" desc="" />
-    <ParamBool id="liteConfig" name="The current chip has Lite CAPSENSE™ Data Structure" group="System"
+    <ParamBool id="liteConfig" name="The current chip has Lite Multi-Sense Data Structure" group="System"
                default="false" visible="false" editable="true" desc="" />
     <ParamRange id="chipId" name="The current chip Identifier" group="System"
                 default="0" min="0" max="0" resolution="1" visible="false" editable="true" desc="" />
@@ -176,7 +196,7 @@
                     resolution="1"
                     visible="false"
                     editable="false"
-                    desc="Per CAPSENSE™ switch sensor (CSW) Function? A CSW is an individual physical MSC capable GPIO pad with associated control switches. If 0, only global functions are usable and must have CSW_GLOBAL_FUNC_NR > 0. (0=No, 1=Yes)" />
+                    desc="Per Multi-Sense switch sensor (CSW) Function? A CSW is an individual physical MSC capable GPIO pad with associated control switches. If 0, only global functions are usable and must have CSW_GLOBAL_FUNC_NR > 0. (0=No, 1=Yes)" />
     <ParamRange     id="lpAosPresent"
                     name="LpAosPresent"
                     group="MSCLP HW Parameters"
@@ -286,25 +306,28 @@
     <ParamString id="cfgFilePath" name="cfgFilePath" group="External Tools"
                  default="`${cy_design_path() . &quot;/&quot; . cfgFileName}`"
                  visible="false" editable="false" desc="" />
-    <ParamCustom id="CapSenseConfigurator" name="CAPSENSE™ Configurator" group="External Tools" default="0"
+    <ParamCustom id="CapSenseConfigurator" name="Multi-Sense Configurator" group="External Tools" default="0"
                  path="`${cy_tools_path(&quot;capsense-configurator&quot;) . &quot;/capsense-configurator&quot;}`"
-                 modal="true" visible="true" editable="true" desc="Launch CAPSENSE™ Configurator">
+                 modal="true" visible="true" editable="true" desc="Launch Multi-Sense Configurator">
       <Arg value="`${&quot;--config=&quot; . cfgFilePath}`" />
       <Arg value="`${&quot;--output-dir=&quot; . cy_codegen_path()}`" />
       <Arg value="`${&quot;--design=&quot; . cy_design_file()}`" />
       <Arg value="`${&quot;--library=&quot; . cy_libs_file()}`" />
     </ParamCustom>
-    <ParamCustom id="CapSenseTuner" name="CAPSENSE™ Tuner" group="External Tools" default="0"
+    <ParamCustom id="CapSenseTuner" name="Multi-Sense Tuner" group="External Tools" default="0"
                  path="`${cy_tools_path(&quot;capsense-configurator&quot;) . &quot;/capsense-tuner&quot;}`"
-                 modal="false" visible="true" editable="true" desc="Launch CAPSENSE™ Tuner">
+                 modal="false" visible="true" editable="true" desc="Launch Multi-Sense Tuner">
       <Arg value="`${&quot;--config=&quot; . cfgFilePath}`" />
       <Arg value="`${&quot;--output-dir=&quot; . cy_codegen_path()}`" />
     </ParamCustom>
   </Parameters>
 
   <DRCs>
-    <DRC type="ERROR" text="The HFCLK is not enabled" condition="`${!cpuClkOk}`" >
-      <FixIt action="ENABLE_BLOCK" target="`${cpuClkRsc}`" value="" valid="true" />
+    <DRC type="ERROR" text="The CLK_HF3 is not enabled" condition="`${!periClkOk}`" >
+      <FixIt action="ENABLE_BLOCK" target="`${periClkRsc}`" value="" valid="true" />
+    </DRC>
+    <DRC type="ERROR" text="The CLK_HF0 is not enabled" condition="`${!cpuClkOk}`" >
+        <FixIt action="ENABLE_BLOCK" target="`${cpuClkRsc}`" value="" valid="true" />
     </DRC>
     <DRC type="ERROR" text="No enabled MSCLP HW blocks"
          condition="`${!(isMSCLP0Enabled)}`" >
@@ -323,8 +346,7 @@
     <!-- Define all macros -->
     <!-- System macros -->
     <ConfigDefine name="CY_CAPSENSE_CPU_CLK" value="`${cpuClkFreq}`u" public="true" include="`${cpuClkOk}`" />
-    <ConfigDefine name="CY_CAPSENSE_VDDA_MV" value="`${vddaMv}`u" public="true" include="true" />
-    <ConfigDefine name="CY_CAPSENSE_CORE" value="0u" public="true" include="true" />
+    <ConfigDefine name="CY_CAPSENSE_PERI_CLK" value="`${periClkFreq}`u" public="true" include="`${periClkOk}`" />
 
     <!-- Multi-chip / Multi-channel macros -->
     <ConfigDefine name="CY_MSCLP_CHIP_ID" value="`${chipId}`u" public="true" include="true" />

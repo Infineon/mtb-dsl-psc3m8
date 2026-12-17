@@ -126,11 +126,13 @@ cy_en_scb_i2c_status_t Cy_SCB_I2C_Init(CySCB_Type *base, cy_stc_scb_i2c_config_t
         SCB_RX_CTRL(base)      = _BOOL2FLD(SCB_RX_CTRL_MEDIAN, enableDigFilter) |
                                  CY_SCB_I2C_RX_CTRL;
 
-        /* Configure an analog filter */
+        /* Configure an analog filter on SCB generations that provide I2C_CFG. */
+    #if (defined (CY_IP_MXS22SCB) || (defined (CY_IP_MXSCB_VERSION) && (CY_IP_MXSCB_VERSION < 6)))
         SCB_I2C_CFG(base) = (enableDigFilter) ? CY_SCB_I2C_DISABLE_ANALOG_FITLER : CY_SCB_I2C_ENABLE_ANALOG_FITLER;
+    #endif
     }
 
-    SCB_RX_FIFO_CTRL(base) = (config->useRxFifo ? (CY_SCB_I2C_FIFO_SIZE - 1UL) : 0UL);
+    SCB_RX_FIFO_CTRL(base) = (config->useRxFifo ? (Cy_SCB_GetFifoSize(base) - 1UL) : 0UL);
 
     /* Set the default address and mask */
     SCB_RX_MATCH(base) = _VAL2FLD(SCB_RX_MATCH_ADDR, ((uint32_t) config->slaveAddress << 1UL)) |
@@ -149,7 +151,7 @@ cy_en_scb_i2c_status_t Cy_SCB_I2C_Init(CySCB_Type *base, cy_stc_scb_i2c_config_t
 
     /* Configure the TX direction */
     SCB_TX_CTRL(base)      = CY_SCB_I2C_TX_CTRL;
-    SCB_TX_FIFO_CTRL(base) = (config->useTxFifo ? CY_SCB_I2C_HALF_FIFO_SIZE : 1UL);
+    SCB_TX_FIFO_CTRL(base) = (config->useTxFifo ? (Cy_SCB_GetFifoSize(base) / 2UL) : 1UL);
 
     /* Configure interrupt sources */
     SCB_INTR_SPI_EC_MASK(base) = 0UL;
@@ -209,7 +211,9 @@ void Cy_SCB_I2C_DeInit(CySCB_Type *base)
     /* Returns block registers into the default state */
     SCB_CTRL(base)     = CY_SCB_CTRL_DEF_VAL;
     SCB_I2C_CTRL(base) = CY_SCB_I2C_CTRL_DEF_VAL;
+#if (defined (CY_IP_MXS22SCB) || (defined (CY_IP_MXSCB_VERSION) && (CY_IP_MXSCB_VERSION < 6)))
     SCB_I2C_CFG(base)  = CY_SCB_I2C_CFG_DEF_VAL;
+#endif
 
     SCB_RX_CTRL(base)      = CY_SCB_RX_CTRL_DEF_VAL;
     SCB_RX_FIFO_CTRL(base) = 0UL;
@@ -394,8 +398,10 @@ cy_en_syspm_status_t Cy_SCB_I2C_DeepSleepCallback(cy_stc_syspm_callback_params_t
                 */
                 Cy_SCB_SetI2CInterruptMask(locBase, CY_SCB_I2C_INTR_WAKEUP);
 
-                /* Disable SCB clock */
+                /* Disable SCB clock through the legacy I2C_CFG workaround. */
+#if (defined (CY_IP_MXS22SCB) || (defined (CY_IP_MXSCB_VERSION) && (CY_IP_MXSCB_VERSION < 6)))
                 SCB_I2C_CFG(locBase) &= (uint32_t) ~CY_SCB_I2C_CFG_CLK_ENABLE_Msk;
+#endif
 
                 /* IMPORTANT (replace line above for the CY8CKIT-062 rev-08):
                 * for proper entering Deep Sleep mode the I2C clock must be disabled.
@@ -412,8 +418,10 @@ cy_en_syspm_status_t Cy_SCB_I2C_DeepSleepCallback(cy_stc_syspm_callback_params_t
         {
             if (_FLD2BOOL(SCB_CTRL_EC_AM_MODE, SCB_CTRL(locBase)))
             {
-                /* Enable SCB clock */
+                /* Enable SCB clock through the legacy I2C_CFG workaround. */
+#if (defined (CY_IP_MXS22SCB) || (defined (CY_IP_MXSCB_VERSION) && (CY_IP_MXSCB_VERSION < 6)))
                 SCB_I2C_CFG(locBase) |= CY_SCB_I2C_CFG_CLK_ENABLE_Msk;
+#endif
 
                 /* IMPORTANT (replace line above for the CY8CKIT-062 rev-08):
                 * for proper exiting Deep Sleep, the I2C clock must be enabled.
@@ -580,7 +588,9 @@ uint32_t Cy_SCB_I2C_SetDataRate(CySCB_Type *base, uint32_t dataRateHz, uint32_t 
 
         /* Use an analog filter for the slave */
         SCB_RX_CTRL(base) &= (uint32_t) ~SCB_RX_CTRL_MEDIAN_Msk;
+    #if (defined (CY_IP_MXS22SCB) || (defined (CY_IP_MXSCB_VERSION) && (CY_IP_MXSCB_VERSION < 6)))
         SCB_I2C_CFG(base)  = CY_SCB_I2C_ENABLE_ANALOG_FITLER;
+    #endif
     }
     else
     {
@@ -707,13 +717,17 @@ uint32_t Cy_SCB_I2C_SetDataRate(CySCB_Type *base, uint32_t dataRateHz, uint32_t 
             {
                 /* Use a digital filter */
                 SCB_RX_CTRL(base) |= (uint32_t) SCB_RX_CTRL_MEDIAN_Msk;
+#if (defined (CY_IP_MXS22SCB) || (defined (CY_IP_MXSCB_VERSION) && (CY_IP_MXSCB_VERSION < 6)))
                 SCB_I2C_CFG(base)  = CY_SCB_I2C_DISABLE_ANALOG_FITLER;
+#endif
             }
             else
             {
                 /* Use an analog filter */
                 SCB_RX_CTRL(base) &= (uint32_t) ~SCB_RX_CTRL_MEDIAN_Msk;
+#if (defined (CY_IP_MXS22SCB) || (defined (CY_IP_MXSCB_VERSION) && (CY_IP_MXSCB_VERSION < 6)))
                 SCB_I2C_CFG(base)  = CY_SCB_I2C_ENABLE_ANALOG_FITLER;
+#endif
             }
 
             /* Set phase low and high */
@@ -1269,6 +1283,11 @@ uint32_t Cy_SCB_I2C_MasterGetStatus(CySCB_Type const *base, cy_stc_scb_i2c_conte
 *   \ref Cy_SCB_I2C_Enable functions. The \ref Cy_SCB_I2C_MasterAbortRead
 *   function will not work, the block must be reset.
 *
+* * To chain several read buffers into a single addressed transaction without
+*   a repeated START, use the \ref cy_stc_scb_i2c_master_xfer_config_t::continueXfer
+*   field on the second and later calls. See the field documentation for
+*   the two-flag recipe. Requires \ref CY_SCB_I2C_CONTINUE_XFER_ENABLE.
+*
 *******************************************************************************/
 cy_en_scb_i2c_status_t Cy_SCB_I2C_MasterRead(CySCB_Type *base,
                             cy_stc_scb_i2c_master_xfer_config_t *xferConfig,
@@ -1289,13 +1308,8 @@ cy_en_scb_i2c_status_t Cy_SCB_I2C_MasterRead(CySCB_Type *base,
     {
         uint32_t intrState;
 
-        /* Set address byte (bit0 = 1, read direction) */
-        uint32_t address = _VAL2FLD(CY_SCB_I2C_ADDRESS, xferConfig->slaveAddress) |
-                         (uint32_t) CY_SCB_I2C_READ_XFER;
-
         /* Setup context */
         context->masterStatus     = CY_SCB_I2C_MASTER_BUSY;
-
         context->masterBuffer     = xferConfig->buffer;
         context->masterBufferSize = xferConfig->bufferSize;
         context->masterBufferIdx  = 0UL;
@@ -1303,36 +1317,45 @@ cy_en_scb_i2c_status_t Cy_SCB_I2C_MasterRead(CySCB_Type *base,
         context->masterPause      = xferConfig->xferPending;
         context->masterRdDir      = true;
 
-        /* Clean-up hardware before transfer. Note RX FIFO is empty at here. */
-        Cy_SCB_ClearMasterInterrupt(base, CY_SCB_I2C_MASTER_INTR_ALL);
-        Cy_SCB_ClearTxFifo(base);
-
-        if (CY_SCB_I2C_IDLE == context->state)
+#if (CY_SCB_I2C_CONTINUE_XFER_ENABLE)
+        if (!((xferConfig->continueXfer) && (CY_SCB_I2C_MASTER_WAIT == context->state)))
+#endif /* (CY_SCB_I2C_CONTINUE_XFER_ENABLE) */
         {
-            /* Put the address in the TX FIFO, then generate a Start condition.
-            * This sequence ensures that after the Start condition generation
-            * the address is available to be sent onto the bus.
-            */
-            Cy_SCB_WriteTxFifo(base, address);
-            SCB_I2C_M_CMD(base) = SCB_I2C_M_CMD_M_START_ON_IDLE_Msk;
-        }
-        else
-        {
-            /* Generate a ReStart condition.
-            * If the previous transfer was read, NACK is generated before
-            * ReStart to complete the previous transfer.
-            */
-            SCB_I2C_M_CMD(base) = (SCB_I2C_M_CMD_M_START_Msk | (_FLD2BOOL(SCB_I2C_STATUS_M_READ, SCB_I2C_STATUS(base)) ?
-                                  SCB_I2C_M_CMD_M_NACK_Msk : 0UL));
+            /* Set address byte (bit0 = 1, read direction) */
+            uint32_t address = _VAL2FLD(CY_SCB_I2C_ADDRESS, xferConfig->slaveAddress) |
+                             (uint32_t) CY_SCB_I2C_READ_XFER;
 
-            /* Put address in TX FIFO */
-            Cy_SCB_WriteTxFifo(base, address);
+            /* Clean-up hardware before transfer. Note RX FIFO is empty at here. */
+            Cy_SCB_ClearMasterInterrupt(base, CY_SCB_I2C_MASTER_INTR_ALL);
+            Cy_SCB_ClearTxFifo(base);
+
+            if (CY_SCB_I2C_IDLE == context->state)
+            {
+                /* Put the address in the TX FIFO, then generate a Start condition.
+                * This sequence ensures that after the Start condition generation
+                * the address is available to be sent onto the bus.
+                */
+                Cy_SCB_WriteTxFifo(base, address);
+                SCB_I2C_M_CMD(base) = SCB_I2C_M_CMD_M_START_ON_IDLE_Msk;
+            }
+            else
+            {
+                /* Generate a ReStart condition.
+                * If the previous transfer was read, NACK is generated before
+                * ReStart to complete the previous transfer.
+                */
+                SCB_I2C_M_CMD(base) = (SCB_I2C_M_CMD_M_START_Msk | (_FLD2BOOL(SCB_I2C_STATUS_M_READ, SCB_I2C_STATUS(base)) ?
+                                      SCB_I2C_M_CMD_M_NACK_Msk : 0UL));
+
+                /* Put address in TX FIFO */
+                Cy_SCB_WriteTxFifo(base, address);
+            }
         }
 
         /* Configure interrupt for data reception */
         if ((context->useRxFifo) && (!context->masterPause) && (context->masterBufferSize >= 2UL))
         {
-            uint32_t fifoSize = CY_SCB_I2C_FIFO_SIZE;
+            uint32_t fifoSize = Cy_SCB_GetFifoSize(base);
 
             /* Enable Auto data ACK */
             SCB_I2C_CTRL(base) |= SCB_I2C_CTRL_M_READY_DATA_ACK_Msk;
@@ -1502,6 +1525,11 @@ void Cy_SCB_I2C_MasterAbortRead(CySCB_Type *base, cy_stc_scb_i2c_context_t *cont
 *   \ref Cy_SCB_I2C_Enable functions. The \ref Cy_SCB_I2C_MasterAbortWrite
 *   function will not work, the block must be reset.
 *
+* * To chain several buffers into a single addressed transaction without
+*   a repeated START, use the \ref cy_stc_scb_i2c_master_xfer_config_t::continueXfer
+*   field on the second and later calls. See the field documentation for
+*   the two-flag recipe. Requires \ref CY_SCB_I2C_CONTINUE_XFER_ENABLE.
+*
 *******************************************************************************/
 cy_en_scb_i2c_status_t Cy_SCB_I2C_MasterWrite(CySCB_Type *base,
                              cy_stc_scb_i2c_master_xfer_config_t *xferConfig,
@@ -1523,12 +1551,8 @@ cy_en_scb_i2c_status_t Cy_SCB_I2C_MasterWrite(CySCB_Type *base,
     {
         uint32_t intrState;
 
-        /* Set address byte (bit0 = 0, write direction) */
-        uint32_t address = _VAL2FLD(CY_SCB_I2C_ADDRESS, xferConfig->slaveAddress);
-
         /* Setup context */
         context->masterStatus     = CY_SCB_I2C_MASTER_BUSY;
-
         context->masterBuffer     = xferConfig->buffer;
         context->masterBufferSize = xferConfig->bufferSize;
         context->masterBufferIdx  = 0UL;
@@ -1536,56 +1560,64 @@ cy_en_scb_i2c_status_t Cy_SCB_I2C_MasterWrite(CySCB_Type *base,
         context->masterPause      = xferConfig->xferPending;
         context->masterRdDir      = false;
 
-        /* Clean-up hardware before transfer. Note RX FIFO is empty at here. */
-        Cy_SCB_ClearMasterInterrupt(base, CY_SCB_I2C_MASTER_INTR_ALL);
-        Cy_SCB_ClearTxFifo(base);
-
-        if (CY_SCB_I2C_IDLE == context->state)
+#if (CY_SCB_I2C_CONTINUE_XFER_ENABLE)
+        if (!((xferConfig->continueXfer) && (CY_SCB_I2C_MASTER_WAIT == context->state)))
+#endif /* (CY_SCB_I2C_CONTINUE_XFER_ENABLE) */
         {
-            /* Put the address in the TX FIFO, then generate a Start condition.
-            * This sequence ensures that after the Start condition generation
-            * the address is available to be sent onto the bus.
-            */
-            Cy_SCB_WriteTxFifo     (base, address);
-            Cy_SCB_ClearTxInterrupt(base, CY_SCB_TX_INTR_UNDERFLOW);
-            SCB_I2C_M_CMD(base) = SCB_I2C_M_CMD_M_START_ON_IDLE_Msk;
-        }
-        else
-        {
-            /* Generate a ReStart condition.
-            * If the previous transfer was read, NACK is generated before
-            * ReStart to complete the previous transfer.
-            */
-            SCB_I2C_M_CMD(base) = (SCB_I2C_M_CMD_M_START_Msk | (_FLD2BOOL(SCB_I2C_STATUS_M_READ, SCB_I2C_STATUS(base)) ?
-                               SCB_I2C_M_CMD_M_NACK_Msk : 0UL));
+            /* Set address byte (bit0 = 0, write direction) */
+            uint32_t address = _VAL2FLD(CY_SCB_I2C_ADDRESS, xferConfig->slaveAddress);
 
-            if (0U == context->masterBufferSize)
+            /* Clean-up hardware before transfer. Note RX FIFO is empty at here. */
+            Cy_SCB_ClearMasterInterrupt(base, CY_SCB_I2C_MASTER_INTR_ALL);
+            Cy_SCB_ClearTxFifo(base);
+
+            if (CY_SCB_I2C_IDLE == context->state)
             {
-                /* The address is the last byte to transfer.
-                * Put the address byte in the TX FIFO and clear the TX
-                * Underflow interrupt source inside the critical section
-                * to ensure that the TX Underflow interrupt will trigger
-                * after the address byte is sent onto the bus.
+                /* Put the address in the TX FIFO, then generate a Start condition.
+                * This sequence ensures that after the Start condition generation
+                * the address is available to be sent onto the bus.
                 */
-                intrState = Cy_SysLib_EnterCriticalSection();
-
-                /* Put address in TX FIFO */
                 Cy_SCB_WriteTxFifo     (base, address);
                 Cy_SCB_ClearTxInterrupt(base, CY_SCB_TX_INTR_UNDERFLOW);
-
-                Cy_SysLib_ExitCriticalSection(intrState);
+                SCB_I2C_M_CMD(base) = SCB_I2C_M_CMD_M_START_ON_IDLE_Msk;
             }
             else
             {
-                /* Put address in TX FIFO */
-                Cy_SCB_WriteTxFifo(base, address);
+                /* Generate a ReStart condition.
+                * If the previous transfer was read, NACK is generated before
+                * ReStart to complete the previous transfer.
+                */
+                SCB_I2C_M_CMD(base) = (SCB_I2C_M_CMD_M_START_Msk | (_FLD2BOOL(SCB_I2C_STATUS_M_READ, SCB_I2C_STATUS(base)) ?
+                                   SCB_I2C_M_CMD_M_NACK_Msk : 0UL));
+
+                if (0U == context->masterBufferSize)
+                {
+                    /* The address is the last byte to transfer.
+                    * Put the address byte in the TX FIFO and clear the TX
+                    * Underflow interrupt source inside the critical section
+                    * to ensure that the TX Underflow interrupt will trigger
+                    * after the address byte is sent onto the bus.
+                    */
+                    intrState = Cy_SysLib_EnterCriticalSection();
+
+                    /* Put address in TX FIFO */
+                    Cy_SCB_WriteTxFifo     (base, address);
+                    Cy_SCB_ClearTxInterrupt(base, CY_SCB_TX_INTR_UNDERFLOW);
+
+                    Cy_SysLib_ExitCriticalSection(intrState);
+                }
+                else
+                {
+                    /* Put address in TX FIFO */
+                    Cy_SCB_WriteTxFifo(base, address);
+                }
             }
         }
 
         context->state = CY_SCB_I2C_MASTER_TX;
 
         /* TX FIFO is empty. Set level to start transfer */
-        Cy_SCB_SetTxFifoLevel(base, (context->useTxFifo) ? CY_SCB_I2C_HALF_FIFO_SIZE : (1UL));
+        Cy_SCB_SetTxFifoLevel(base, (context->useTxFifo) ? (Cy_SCB_GetFifoSize(base) / 2UL) : (1UL));
 
         /* Enable interrupt sources to continue transfer.
         * Requires critical section to not cause race condition between TX and Master
@@ -2651,7 +2683,7 @@ static void SlaveHandleAddress(CySCB_Type *base, cy_stc_scb_i2c_context_t *conte
             {
                 if (context->slaveRxBufferSize > 0UL)
                 {
-                    uint32_t fifoSize = CY_SCB_I2C_FIFO_SIZE;
+                    uint32_t fifoSize = Cy_SCB_GetFifoSize(base);
 
                     /* ACK data automatically until RX FIFO is full */
                     SCB_I2C_CTRL(base) |= SCB_I2C_CTRL_S_READY_DATA_ACK_Msk;
@@ -2707,7 +2739,7 @@ static void SlaveHandleDataReceive(CySCB_Type *base, cy_stc_scb_i2c_context_t *c
         if (context->useRxFifo)
         {
             uint32_t level;
-            uint32_t fifoSize = CY_SCB_I2C_FIFO_SIZE;
+            uint32_t fifoSize = Cy_SCB_GetFifoSize(base);
 
             /* Get the number of bytes to read from RX FIFO */
             uint32_t numToCopy = Cy_SCB_GetRxFifoLevel(base) + 1UL;
@@ -2854,7 +2886,7 @@ static void SlaveHandleDataTransmit(CySCB_Type *base, cy_stc_scb_i2c_context_t *
         }
 
         /* Put the last byte */
-        if ((CY_SCB_I2C_FIFO_SIZE != Cy_SCB_GetNumInTxFifo(base)) && (1UL == context->slaveTxBufferSize))
+        if ((Cy_SCB_GetFifoSize(base) != Cy_SCB_GetNumInTxFifo(base)) && (1UL == context->slaveTxBufferSize))
         {
             uint32_t intrStatus;
 
@@ -3243,7 +3275,7 @@ static void MasterHandleDataReceive(CySCB_Type *base, cy_stc_scb_i2c_context_t *
             }
             else
             {
-                uint32_t halfFifoSize = CY_SCB_I2C_HALF_FIFO_SIZE;
+                uint32_t halfFifoSize = Cy_SCB_GetFifoSize(base) / 2UL;
 
                 /* Continue the transfer: Adjust the level in RX FIFO */
                 Cy_SCB_SetRxFifoLevel(base, (context->masterBufferSize <= halfFifoSize) ?
@@ -3296,7 +3328,7 @@ static void MasterHandleDataTransmit(CySCB_Type *base, cy_stc_scb_i2c_context_t 
         }
 
         /* Put the last byte */
-        if ((CY_SCB_I2C_FIFO_SIZE != Cy_SCB_GetNumInTxFifo(base)) && (1UL == context->masterBufferSize))
+        if ((Cy_SCB_GetFifoSize(base) != Cy_SCB_GetNumInTxFifo(base)) && (1UL == context->masterBufferSize))
         {
             uint32_t intrStatus;
 

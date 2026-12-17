@@ -1,5 +1,14 @@
 var NAVTREEINDEX146 =
 {
+"group__group__scb__spi__ez__macros__status.html#gacc2e4b74e6f481bb997e828dbbb39035":[2,1,18,2,1,1,0],
+"group__group__scb__spi__functions.html":[2,1,18,4,2],
+"group__group__scb__spi__general__functions.html":[2,1,18,4,2,0],
+"group__group__scb__spi__general__functions.html#ga01fcd87713fe370d94828563ff1e86b8":[2,1,18,4,2,0,3],
+"group__group__scb__spi__general__functions.html#ga1473d59d9fe1fbe9a981a2af34c6904d":[2,1,18,4,2,0,5],
+"group__group__scb__spi__general__functions.html#ga4241f6166816159f7365220834a5e0d0":[2,1,18,4,2,0,6],
+"group__group__scb__spi__general__functions.html#ga489376927f6720ad4ea5b6dd1efb4fe0":[2,1,18,4,2,0,1],
+"group__group__scb__spi__general__functions.html#ga7e5d7cb17044cdd8ab1543e038bf89a8":[2,1,18,4,2,0,2],
+"group__group__scb__spi__general__functions.html#gaa94d2ec7eb38573274587eeff5635288":[2,1,18,4,2,0,4],
 "group__group__scb__spi__general__functions.html#gabe68169c810119b93e1164127663033c":[2,1,18,4,2,0,0],
 "group__group__scb__spi__high__level__functions.html":[2,1,18,4,2,1],
 "group__group__scb__spi__high__level__functions.html#ga1a929c86b51f77c8a9620f3e084f3905":[2,1,18,4,2,1,4],
@@ -240,14 +249,5 @@ var NAVTREEINDEX146 =
 "group__group__scb__uart__macros__irda__lp__ovs.html#ga01c2e6ddedb1e542e854a80d03946da3":[2,1,18,5,3,1,1],
 "group__group__scb__uart__macros__irda__lp__ovs.html#ga72c86ec0e28b9933e9ca0e27a6bfd7c8":[2,1,18,5,3,1,2],
 "group__group__scb__uart__macros__irda__lp__ovs.html#ga7552e8a5f57921094344e7493d116b39":[2,1,18,5,3,1,4],
-"group__group__scb__uart__macros__irda__lp__ovs.html#ga953d761054da0ded0de3727e0b4d3ea4":[2,1,18,5,3,1,6],
-"group__group__scb__uart__macros__irda__lp__ovs.html#gab4f68ff6fcd41b618af2312944f9470c":[2,1,18,5,3,1,5],
-"group__group__scb__uart__macros__irda__lp__ovs.html#gacf578fd7186adbc3216abd8d38a3aec8":[2,1,18,5,3,1,0],
-"group__group__scb__uart__macros__receive__status.html":[2,1,18,5,3,3],
-"group__group__scb__uart__macros__receive__status.html#ga213d91bc30fded00a3a5c3b8a3a96d84":[2,1,18,5,3,3,1],
-"group__group__scb__uart__macros__receive__status.html#ga5ddb60f6cf8432fb0e2bc15b1a353902":[2,1,18,5,3,3,0],
-"group__group__scb__uart__macros__receive__status.html#gabab74988473020abe0dae2cc861cdf26":[2,1,18,5,3,3,4],
-"group__group__scb__uart__macros__receive__status.html#gad7b10851c71b52b4a17b018f52d3154d":[2,1,18,5,3,3,3],
-"group__group__scb__uart__macros__receive__status.html#gaf716a74dfcc32ecbefe0dbff302677fc":[2,1,18,5,3,3,5],
-"group__group__scb__uart__macros__receive__status.html#gaf9abe86a752ec938ab197bd512bf6d22":[2,1,18,5,3,3,2]
+"group__group__scb__uart__macros__irda__lp__ovs.html#ga953d761054da0ded0de3727e0b4d3ea4":[2,1,18,5,3,1,6]
 };
